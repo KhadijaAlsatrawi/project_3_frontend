@@ -1,7 +1,7 @@
 import api from "./api"
 
 async function createOneEvent(eventData){
-    const response = await api.get('/events/create', eventData)
+    const response = await api.post('/events', eventData)
     return response.data
 }
 
@@ -31,12 +31,12 @@ async function deleteOneEvent(eventId){
 }
 
 async function getAllTypes(){
-    const response = await api.get('/types')
+    const response = await api.get('/events/types')
     return response.data
 }
 
 async function getAllCategories(){
-    const response = await api.get('/categories')
+    const response = await api.get('/events/categories')
     return response.data
 }
 
