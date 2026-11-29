@@ -38,7 +38,7 @@ function App() {
         <Route path="/events/my-events" element={<ProtectedRoute><GetAllMyEvents/></ProtectedRoute>}></Route>
         <Route path="/events/:eventId" element={<ProtectedRoute><GetOneEvent/></ProtectedRoute>}></Route>
         <Route path="/events/invites/:inviteId" element={<ProtectedRoute><GetOneInvite/></ProtectedRoute>}></Route>
-        <Route path="/events/:eventId" element={<ProtectedRoute><UpdateOneEvent/></ProtectedRoute>}></Route>
+        <Route path="/events/:eventId/edit" element={<ProtectedRoute><UpdateOneEvent/></ProtectedRoute>}></Route>
                                                
 
       </Routes>
