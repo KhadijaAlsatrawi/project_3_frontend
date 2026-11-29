@@ -5,7 +5,7 @@ async function createOneGuest(guestData){
     return response.data
 }
 
-async function getAllGuest(){
+async function getAllGuests(){
     const response = await api.get('/guests')
     return response.data
 }
@@ -27,7 +27,7 @@ async function deleteGuest(guestId){
 
 export {
     createOneGuest,
-    getAllGuest,
+    getAllGuests,
     getOneGuest,
     updateGuest,
     deleteGuest
