@@ -6,13 +6,14 @@ function Signup() {
   const navigate = useNavigate();
   const [error, setError] = useState("");
   const [formData, setFormData] = useState({
-    username: "",
+    email: "",
+    fullName: '',
     password: "",
     passwordConf: "",
   });
   const [ submitting, setSubmitting ] = useState(false)
 
-  const { username, password, passwordConf } = formData;
+  const { email, fullName, password, passwordConf } = formData;
 
   function handleChange(event){
     setError("");
@@ -34,7 +35,7 @@ function Signup() {
   }
 
   function isFormInvalid(){
-    return !(username && password && password === passwordConf);
+    return !(email && password && password === passwordConf);
   };
 
   return (
@@ -43,12 +44,23 @@ function Signup() {
       <p className="error">{error}</p>
       <form onSubmit={handleSubmit}>
         <div>
-          <label htmlFor="username">Username:</label>
+          <label htmlFor="email">Email:</label>
           <input
             type="text"
-            id="username"
-            value={username}
-            name="username"
+            id="email"
+            value={email}
+            name="email"
+            onChange={handleChange}
+            required
+          />
+        </div>
+        <div>
+          <label htmlFor="fullName">FullName:</label>
+          <input
+            type="text"
+            id="fullName"
+            value={fullName}
+            name="fullName"
             onChange={handleChange}
             required
           />
