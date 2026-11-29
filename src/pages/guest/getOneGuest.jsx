@@ -25,7 +25,7 @@ function GetOneGuest() {
 
     async function handleDelete(){
         const response = await deleteGuest(guestId)
-        navigate('/guest')
+        navigate('/guests')
     }
 
   return (
