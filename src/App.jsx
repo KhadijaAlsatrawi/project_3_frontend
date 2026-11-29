@@ -8,6 +8,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 
 import CreateOneGuest from "./pages/guest/CreateOneGuest";
 import GetAllGuests from "./pages/guest/GetAllGuests";
+import GetOneGuest from "./pages/guest/GetOneGuest";
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
         <Route path="/guests/create" element={<ProtectedRoute><CreateOneGuest/></ProtectedRoute>}></Route>
         <Route path="/guests" element={<ProtectedRoute><GetAllGuests/></ProtectedRoute>}></Route>
+        <Route path="/guests/:guestId" element={<ProtectedRoute><GetOneGuest/></ProtectedRoute>}></Route>
       </Routes>
     </div>
   );
