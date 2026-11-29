@@ -1,7 +1,7 @@
 import api from "./api"
 
 async function createOneGuest(guestData){
-    const response = await api.get('/guests/create', guestData)
+    const response = await api.post('/guests', guestData)
     return response.data
 }
 
