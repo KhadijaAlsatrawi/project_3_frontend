@@ -17,6 +17,7 @@ import GetAllMyEvents from "./pages/events/GetAllMyEvents"
 import GetOneEvent from "./pages/events/GetOneEvent"
 import GetOneInvite from "./pages/events/GetOneInvite"
 import UpdateOneEvent from "./pages/events/UpdateOneEvent"
+import AdminDashboard from "./pages/admin/AdminDashboard";
 
 
 function App() {
@@ -39,6 +40,8 @@ function App() {
         <Route path="/events/:eventId" element={<ProtectedRoute><GetOneEvent/></ProtectedRoute>}></Route>
         <Route path="/events/invites/:inviteId" element={<ProtectedRoute><GetOneInvite/></ProtectedRoute>}></Route>
         <Route path="/events/:eventId/edit" element={<ProtectedRoute><UpdateOneEvent/></ProtectedRoute>}></Route>
+
+        <Route path="/admin" element={<ProtectedRoute><AdminDashboard/></ProtectedRoute>}></Route>
                                                
 
       </Routes>
