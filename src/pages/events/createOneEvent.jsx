@@ -5,7 +5,8 @@ import { createOneEvent, getAllCategories, getAllTypes } from "../../services/ev
 function CreateOneEvent() {
     const [formData, setFormData] = useState({
         name: '',
-        dateTime: '',
+        date: '',
+        time: '',
         location: '',
         description: '',
         numberOfAttendees: '',
