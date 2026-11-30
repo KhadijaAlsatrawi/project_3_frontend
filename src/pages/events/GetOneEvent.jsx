@@ -24,11 +24,12 @@ function GetOneEvent() {
       setLoading(true)
       const response = await getOneEvent(eventId)
 
-      const date = new Date(response.date);
+    const date = new Date(response.date);
 
-      const formatted = new Intl.DateTimeFormat("en-US", {
-        dateStyle: "medium",
-      }).format(date);
+    const formatted = new Intl.DateTimeFormat("en-US", {
+      dateStyle: "medium",
+      timeZone: "UTC",
+    }).format(date);
 
       setEvent(response)
       setFormattedDate(formatted)

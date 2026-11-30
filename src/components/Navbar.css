@@ -1,0 +1,193 @@
+/* Topbar container with navy-to-champagne gradient */
+header.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 36px;
+  background: linear-gradient(
+    90deg,
+    #0c1f36 0%,
+    #142a47 38%,
+    #6e7271 64%,
+    #d5be96 84%,
+    #f3e8d4 100%
+  );
+  border-bottom: 1px solid rgba(201, 171, 122, 0.5);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Brand Logo (High specificity so global 'a' styles don't turn it dark) */
+header.topbar a.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #f3e8d4;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+header.topbar a.brand-logo .brand-star {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  transform: rotate(-10deg);
+  filter: drop-shadow(0 0 6px rgba(232, 207, 166, 0.35));
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+header.topbar a.brand-logo:hover {
+  color: #fff9ef;
+}
+
+header.topbar a.brand-logo:hover .brand-star {
+  transform: rotate(8deg) scale(1.08);
+  filter: drop-shadow(0 0 8px rgba(243, 223, 182, 0.6));
+}
+
+/* Center Search Pill */
+header.topbar .search-box {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  flex: 1;
+  max-width: 400px;
+  height: 36px;
+  padding: 0 16px !important;
+  border-radius: 999px;
+  background-color: rgba(12, 31, 54, 0.58);
+  border: 1px solid rgba(232, 207, 166, 0.35);
+  box-sizing: border-box;
+}
+
+header.topbar .search-box:focus-within {
+  border-color: rgba(232, 207, 166, 0.8);
+  background-color: rgba(12, 31, 54, 0.78);
+}
+
+header.topbar .search-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin: 0 !important;
+  color: rgba(232, 207, 166, 0.85);
+  flex-shrink: 0 !important;
+}
+
+/* Reset global input styles inside the search pill */
+header.topbar input.search-input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 0 0 0 !important;
+  text-indent: 0 !important;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  background-color: transparent;
+  box-shadow: none;
+  color: #fff9ef;
+  font-family: inherit;
+  font-size: 0.85rem;
+  line-height: 36px;
+  outline: none;
+}
+
+header.topbar input.search-input::placeholder {
+  color: rgba(243, 232, 212, 0.72);
+}
+
+/* Navigation links container */
+header.topbar nav.nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+/* Default Pill Links (Homepage, Sign Up) */
+header.topbar a.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid #cbb082;
+  background-color: #f3e8d4;
+  color: #161b22;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+header.topbar a.nav-pill:hover {
+  background-color: #fff9ef;
+  transform: translateY(-1px);
+}
+
+/* Primary Action Pill & Sign Out Button (Sign In, Dashboard, Sign Out) */
+header.topbar a.nav-pill--primary,
+header.topbar button.nav-pill--btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid #0c1f36;
+  background-color: #0c1f36;
+  color: #e8cfa6;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+header.topbar a.nav-pill--primary:hover,
+header.topbar button.nav-pill--btn:hover {
+  background-color: #163357;
+  color: #fff9ef;
+  transform: translateY(-1px);
+}
+
+/* Responsive layout for smaller screens */
+@media (max-width: 768px) {
+  header.topbar {
+    flex-wrap: wrap;
+    padding: 10px 16px;
+    gap: 10px;
+  }
+
+  header.topbar .search-box {
+    order: 3;
+    max-width: 100%;
+    flex-basis: 100%;
+  }
+
+  header.topbar nav.nav-links {
+    gap: 6px;
+  }
+
+  header.topbar a.nav-pill,
+  header.topbar button.nav-pill--btn {
+    padding: 6px 12px;
+    font-size: 0.78rem;
+  }
+}
