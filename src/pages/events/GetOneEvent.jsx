@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react"
 import { getOneEvent, addGuest, removeGuest } from "../../services/eventService"
+import { createInvite, findMyInvite, deleteOneInvite } from "../../services/inviteService"
 import { getAllGuests } from "../../services/guestService"
-import { Link, useParams } from "react-router"
+import { Link, useParams, useNavigate } from "react-router"
 import { useAuth } from "../../context/AuthContext"
+import Spinner from "../../components/Spinner"
 
 function GetOneEvent() {
   const [event, setEvent] = useState(null)
@@ -11,11 +13,16 @@ function GetOneEvent() {
   const [formattedDate, setFormattedDate] = useState(null)
   const { user } = useAuth()
   const [formData, setFormData] = useState({
-    guest: ""
+    guestId: ""
   })
+  const navigate = useNavigate()
+  const [error, setError] = useState(null)
+  const [loading, setLoading] = useState(true)
 
   async function loadEvent() {
-    const response = await getOneEvent(eventId)
+    try {
+      setLoading(true)
+      const response = await getOneEvent(eventId)
 
     const date = new Date(response.date);
 
@@ -24,8 +31,14 @@ function GetOneEvent() {
       timeZone: "UTC",
     }).format(date);
 
-    setEvent(response)
-    setFormattedDate(formatted)
+      setEvent(response)
+      setFormattedDate(formatted)
+      setError(false)
+    } catch (err) {
+      setError(err.response.data.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   async function loadGuests() {
@@ -35,7 +48,7 @@ function GetOneEvent() {
 
   useEffect(() => {
     loadEvent()
-    loadGuests
+    loadGuests()
   }, [])
 
   function handleChange(event) {
@@ -45,20 +58,58 @@ function GetOneEvent() {
   async function handleSubmit(event) {
     try {
       event.preventDefault()
-      const response = await addGuest(eventId)
+      const response = await addGuest(eventId, formData)
       setFormData({
-        guest: ""
+        guestId: ""
       })
-      loadEvent
+      loadEvent()
     } catch (err) {
       setError(err.response.data.message)
     }
   }
 
-  async function handleRemoveGuest(guestId){
+  async function handleRemoveGuest(guestId) {
     await removeGuest(eventId, guestId)
     loadEvent()
   }
+
+  async function handleCreateInvite() {
+    try {
+      const response = await createInvite(eventId)
+      navigate(`/invites/${response._id}`)
+    } catch (err) {
+      console.log(err.response?.data)
+    }
+  }
+
+  async function handleFindInvite() {
+    try {
+      const response = await findMyInvite(eventId)
+      navigate(`/invites/${response._id}`)
+    } catch (err) {
+      console.log(err.response?.data)
+    }
+  }
+
+  async function handleDeleteInvite() {
+    try {
+      const response = await findMyInvite(eventId)
+      await deleteOneInvite(response._id)
+      loadEvent()
+      loadGuests()
+    } catch (err) {
+      console.log(err.response?.data)
+    }
+  }
+
+  if (loading) {
+    return (<Spinner />)
+  }
+
+  if (error) {
+    return (<p>{error}</p>)
+  }
+
   return (
     <div>
       {event ? <div><h1>Event Details</h1>
@@ -67,21 +118,37 @@ function GetOneEvent() {
         <p><b>Time: </b>{event.time}</p>
         <p><b>Location: </b>{event.location}</p>
         <p><b>Description: </b>{event.description}</p>
-        <p><b>Number of attendees: </b>{event.numberOfAttendees}/{event.attendees.length}</p>
+        <p><b>Number of attendees: </b>{event.attendees.length} of {event.numberOfAttendees}</p>
         <p><b>Type: </b>{event.type.name}</p>
         <p><b>Category: </b>{event.category.name}</p>
-        <p><b>Guests: </b>{event.guests.length !== 0 ?
+        <div><b>Guests: </b>{event.guests.length !== 0 ?
           <>
             {event.guests.map(oneGuest =>
-              <>{oneGuest.fullName}  {user._id === event.creator ? <button onClick={()=>{handleRemoveGuest(oneGuest._id)}}>Remove</button>: null}</>
+              <div key={oneGuest._id}>
+                {oneGuest.fullName}  {user._id === event.creator ?
+                  <button onClick={() => { handleRemoveGuest(oneGuest._id) }}>Remove</button>
+                  : null}
+              </div>
             )}
           </>
-          : <>No Guests</>}</p>
+          : <>No Guests</>}</div>
+        {user.role === 'user' ?
+          <div>
+            {event.attendees !== 0 ?
+              event.attendees.includes(user._id) ?
+                <>
+                  <button onClick={handleFindInvite}>View Invite</button>
+                  <button onClick={handleDeleteInvite}>Unregister</button>
+                </>
+                : <button onClick={handleCreateInvite}>Register</button>
+              : null}
+          </div>
+          : null}
         {user._id === event.creator ?
           <div>
             <Link to='/guests/create'>Add new guest</Link>
             <form onSubmit={handleSubmit}>
-              <select required name="guest" onChange={handleChange} value={formData.guest}>
+              <select required name="guestId" onChange={handleChange} value={formData.guestId}>
                 <option value="">Select Guest</option>
                 {guests.map(oneGuest =>
                   <option key={oneGuest._id} value={oneGuest._id}>

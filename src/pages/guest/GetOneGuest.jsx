@@ -2,31 +2,45 @@ import { useParams, Link, useNavigate } from "react-router";
 import { useState, useEffect } from "react";
 import { deleteGuest, getOneGuest } from "../../services/guestService";
 import { useAuth } from "../../context/AuthContext";
+import Spinner from "../../components/Spinner"
 
 function GetOneGuest() {
-    const [guest, setGuest]= useState(null)
-    const [error, setError]= useState(null)
-    const navigate = useNavigate()
-    const { guestId } = useParams()
-    const { user } = useAuth()
+  const [guest, setGuest] = useState(null)
+  const [error, setError] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const navigate = useNavigate()
+  const { guestId } = useParams()
+  const { user } = useAuth()
 
-    async function loadGuest(){
-        try{
-            const response = await getOneGuest(guestId)
-            setGuest(response)
-        } catch(err){
-            setError(err.response.data.message)
-        }
+  async function loadGuest() {
+    try {
+      setLoading(true)
+      const response = await getOneGuest(guestId)
+      setGuest(response)
+      setError(false)
+    } catch (err) {
+      setError(err.response.data.message)
+    } finally {
+      setLoading(false)
     }
+  }
 
-    useEffect(()=>{
-      loadGuest()
-    },[])
+  useEffect(() => {
+    loadGuest()
+  }, [])
 
-    async function handleDelete(){
-        const response = await deleteGuest(guestId)
-        navigate('/guests')
-    }
+  async function handleDelete() {
+    const response = await deleteGuest(guestId)
+    navigate('/guests')
+  }
+
+  if (loading) {
+    return (<Spinner />)
+  }
+
+  if (error) {
+    return (<p>{error}</p>)
+  }
 
   return (
     <div>
@@ -36,12 +50,12 @@ function GetOneGuest() {
         <p>Email: {guest.email}</p>
         <p>Phone Number: {guest.phoneNumber}</p>
         <p>{guest.profileImage}</p>
-        {String(guest.creator) === String(user._id) ? 
-        <div>
+        {String(guest.creator) === String(user._id) ?
+          <div>
             <Link to={`/guests/${guest._id}/edit`}>Edit Guest</Link>
             <button onClick={handleDelete}>Delete Guest</button>
-        </div> : null}
-        
+          </div> : null}
+
       </div> : <h3>No Guest Found</h3>}
     </div>
   )
