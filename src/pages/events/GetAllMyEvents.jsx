@@ -1,18 +1,37 @@
 import { useState, useEffect } from "react"
 import { getAllMyEvents } from '../../services/eventService'
 import { Link } from "react-router"
+import Spinner from "../../components/Spinner"
 
 function GetAllMyEvents() {
   const [events, setEvents] = useState([])
+  const [error, setError] = useState(null)
+  const [loading, setLoading] = useState(true)
 
   async function loadEvents() {
-    const response = await getAllMyEvents()
-    setEvents(response)
+    try {
+      setLoading(true)
+      const response = await getAllMyEvents()
+      setEvents(response)
+      setError(false)
+    } catch (err) {
+      setError(err.response.data.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   useEffect(() => {
     loadEvents()
   }, [])
+
+  if (loading) {
+    return (<Spinner />)
+  }
+
+  if (error) {
+    return (<p>{error}</p>)
+  }
 
   return (
     <div>

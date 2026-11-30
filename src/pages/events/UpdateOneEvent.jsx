@@ -1,9 +1,11 @@
-import React from 'react'
+
+import Spinner from "../../components/Spinner"
 
 function UpdateOneEvent() {
     const [formData, setFormData] = useState({
         name: '',
-        dateTime: '',
+        date: '',
+        time: '',
         location: '',
         description: '',
         numberOfAttendees: '',
@@ -11,41 +13,56 @@ function UpdateOneEvent() {
         category: '',
     })
 
-    const {eventId} = useParams()
+    const { eventId } = useParams()
     const [types, setTypes] = useState([])
     const [categories, setCategories] = useState([])
-
+    const [error, setError] = useState(null)
+    const [loading, setLoading] = useState(true)
 
     const navigate = useNavigate()
 
-  function handleChange(event) {
-    setFormData({ ...formData, [event.target.name]: event.target.value })
-  }
-  
-  async function loadEvents(){
-    const response = await getOneEvent(eventId)
-    console.log(response)
-    setFormData(response)
-  }
-  
-  async function loadTypes() {
+    function handleChange(event) {
+        setFormData({ ...formData, [event.target.name]: event.target.value })
+    }
+
+    async function loadEvents() {
         try {
+            setLoading(true)
+            const response = await getOneEvent(eventId)
+            console.log(response)
+            setFormData(response)
+            setError(false)
+        } catch (err) {
+            setError(err.response.data.message)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    async function loadTypes() {
+        try {
+            setLoading(true)
             const response = await getAllTypes()
             setTypes(response)
-
-        } catch (error) {
-
+            setError(false)
+        } catch (err) {
+            setError(err.response.data.message)
+        } finally {
+            setLoading(false)
         }
 
     }
-    
+
     async function loadCategories() {
         try {
+            setLoading(true)
             const response = await getAllCategories()
             setCategories(response)
-
-        } catch (error) {
-
+            setError(false)
+        } catch (err) {
+            setError(err.response.data.message)
+        } finally {
+            setLoading(false)
         }
 
     }
@@ -55,15 +72,23 @@ function UpdateOneEvent() {
         loadEvents()
     }, [])
 
-    async function handleSubmit(event){
+    async function handleSubmit(event) {
         event.preventDefault()
         const response = await updateOneEvent(eventId, formData)
         navigate('/events')
     }
 
-  return (
+    if (loading) {
+        return (<Spinner />)
+    }
 
-    <div>
+    if (error) {
+        return (<p>{error}</p>)
+    }
+
+    return (
+
+        <div>
             <h1>Edit Event</h1>
 
             <form onSubmit={handleSubmit}>
@@ -126,7 +151,7 @@ function UpdateOneEvent() {
                 <label htmlFor="type">Event type:</label>
                 <select required onChange={handleChange} name="type" id="type" value={formData.type._id}>
                     <option value="">Select Type</option>
-                    {types.map((oneType) => 
+                    {types.map((oneType) =>
                         <option key={oneType._id} value={oneType._id}>{oneType.name}</option>
                     )}
 
@@ -136,7 +161,7 @@ function UpdateOneEvent() {
                 <label htmlFor="category">Event category:</label>
                 <select required onChange={handleChange} name="category" id="category" value={formData.category._id}>
                     <option value="">Select Category</option>
-                    {categories.map((onecategory) => 
+                    {categories.map((onecategory) =>
                         <option key={onecategory._id} value={onecategory._id}>{onecategory.name}</option>
                     )}
 
@@ -145,9 +170,9 @@ function UpdateOneEvent() {
 
                 <button>Edit</button>
             </form>
-      
-    </div>
-  )
+
+        </div>
+    )
 }
 
 export default UpdateOneEvent
