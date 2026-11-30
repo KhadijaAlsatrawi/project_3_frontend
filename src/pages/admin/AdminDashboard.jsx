@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getDashboardStats } from "../../services/adminService";
 import { Link } from "react-router";
+import CreatorRequests from "./CreatorRequests";
 
 function AdminDashboard() {
     const [stats, setStats] = useState(null)
@@ -46,7 +47,7 @@ function AdminDashboard() {
 
             <div>
                 <h3>Total Invitations</h3>
-                <p>{stats.totalInvitations}</p>
+                <p>{stats.totalInvites}</p>
             </div>
 
             <div>
@@ -68,6 +69,9 @@ function AdminDashboard() {
                 <h3>Total Categories</h3>
                 <p>{stats.totalCategories}</p>
             </div> 
+
+            <hr />
+            <CreatorRequests/>
         </div> ) : (!error && <p>Loading Statistics...</p>)
 
         }
