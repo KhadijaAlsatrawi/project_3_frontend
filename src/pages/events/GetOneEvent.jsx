@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
-import { getOneEvent, addGuest, removeGuest } from "../../services/eventService"
+import { getOneEvent, addGuest, removeGuest, createInvite } from "../../services/eventService"
 import { getAllGuests } from "../../services/guestService"
-import { Link, useParams } from "react-router"
+import { Link, useParams, useNavigate } from "react-router"
 import { useAuth } from "../../context/AuthContext"
 
 function GetOneEvent() {
@@ -13,6 +13,7 @@ function GetOneEvent() {
   const [formData, setFormData] = useState({
     guest: ""
   })
+  const navigate = useNavigate()
 
   async function loadEvent() {
     const response = await getOneEvent(eventId)
@@ -58,6 +59,15 @@ function GetOneEvent() {
     await removeGuest(eventId, guestId)
     loadEvent()
   }
+  
+  async function handleCreateInvite() {
+    try {
+        const response = await createInvite(eventId)
+        navigate(`/events/invites/${response._id}`)
+    } catch (err) {
+        console.log(err.response?.data)
+    }
+}   
   return (
     <div>
       {event ? <div><h1>Event Details</h1>
@@ -69,6 +79,7 @@ function GetOneEvent() {
         <p><b>Number of attendees: </b>{event.numberOfAttendees}/{event.attendees.length}</p>
         <p><b>Type: </b>{event.type.name}</p>
         <p><b>Category: </b>{event.category.name}</p>
+        <button onClick={handleCreateInvite}>Get My Ticket</button>
         <p><b>Guests: </b>{event.guests.length !== 0 ?
           <>
             {event.guests.map(oneGuest =>
