@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { getOneEvent, addGuest, removeGuest, createInvite } from "../../services/eventService"
+import { getOneEvent, addGuest, removeGuest } from "../../services/eventService"
+import { createInvite, findMyInvite, deleteOneInvite } from "../../services/inviteService"
 import { getAllGuests } from "../../services/guestService"
 import { Link, useParams, useNavigate } from "react-router"
 import { useAuth } from "../../context/AuthContext"
@@ -63,20 +64,32 @@ function GetOneEvent() {
   async function handleCreateInvite() {
     try {
       const response = await createInvite(eventId)
-      navigate(`/events/invites/${response._id}`)
+      navigate(`/invites/${response._id}`)
     } catch (err) {
       console.log(err.response?.data)
     }
   }
 
-  async function handleFindInvite(){
-
+  async function handleFindInvite() {
+    try {
+      const response = await findMyInvite(eventId)
+      navigate(`/invites/${response._id}`)
+    } catch (err) {
+      console.log(err.response?.data)
+    }
   }
 
   async function handleDeleteInvite() {
-    
+    try {
+      const response = await findMyInvite(eventId)
+      await deleteOneInvite(response._id)
+      loadEvent()
+      loadGuests()
+    } catch (err) {
+      console.log(err.response?.data)
+    }
   }
-  
+
   return (
     <div>
       {event ? <div><h1>Event Details</h1>
@@ -100,15 +113,16 @@ function GetOneEvent() {
           </>
           : <>No Guests</>}</div>
         {user.role === 'user' ?
-          event.attendees !== 0 ?
-            event.attendees.map(oneAttendee =>
-              oneAttendee === user._id ?
+          <div>
+            {event.attendees !== 0 ?
+              event.attendees.includes(user._id) ?
                 <>
                   <button onClick={handleFindInvite}>View Invite</button>
-                  <button onClic={handleDeleteInvite}>Unregister</button>
+                  <button onClick={handleDeleteInvite}>Unregister</button>
                 </>
-            : <button onClick={handleCreateInvite}>Get My Ticket</button>)
-            : null
+                : <button onClick={handleCreateInvite}>Register</button>
+              : null}
+          </div>
           : null}
         {user._id === event.creator ?
           <div>

@@ -17,10 +17,12 @@ async function getOneInvite(inviteId){
 
 async function getMyInvites() {
     const response = await api.get('/invites')
+    return response.data
 }
 
 async function findMyInvite(eventId) {
     const response = await api.get(`/invites/events/${eventId}`)
+    return response.data
 }
 
 export {
