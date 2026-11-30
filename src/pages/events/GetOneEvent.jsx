@@ -4,6 +4,7 @@ import { createInvite, findMyInvite, deleteOneInvite } from "../../services/invi
 import { getAllGuests } from "../../services/guestService"
 import { Link, useParams, useNavigate } from "react-router"
 import { useAuth } from "../../context/AuthContext"
+import Spinner from "../../components/Spinner"
 
 function GetOneEvent() {
   const [event, setEvent] = useState(null)
@@ -15,18 +16,28 @@ function GetOneEvent() {
     guestId: ""
   })
   const navigate = useNavigate()
+  const [error, setError] = useState(null)
+  const [loading, setLoading] = useState(true)
 
   async function loadEvent() {
-    const response = await getOneEvent(eventId)
+    try {
+      setLoading(true)
+      const response = await getOneEvent(eventId)
 
-    const date = new Date(response.date);
+      const date = new Date(response.date);
 
-    const formatted = new Intl.DateTimeFormat("en-US", {
-      dateStyle: "medium",
-    }).format(date);
+      const formatted = new Intl.DateTimeFormat("en-US", {
+        dateStyle: "medium",
+      }).format(date);
 
-    setEvent(response)
-    setFormattedDate(formatted)
+      setEvent(response)
+      setFormattedDate(formatted)
+      setError(false)
+    } catch (err) {
+      setError(err.response.data.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   async function loadGuests() {
@@ -88,6 +99,14 @@ function GetOneEvent() {
     } catch (err) {
       console.log(err.response?.data)
     }
+  }
+
+  if (loading) {
+    return (<Spinner />)
+  }
+
+  if (error) {
+    return (<p>{error}</p>)
   }
 
   return (
