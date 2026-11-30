@@ -40,21 +40,6 @@ async function getAllCategories(){
     return response.data
 }
 
-async function createInvite(eventId, eventData){
-    const response = await api.post(`/events/invites/${eventId}`, eventData)
-    return response.data
-}
-
-async function deleteOneInvite(inviteId){
-    const response = await api.delete(`/events/invites/${inviteId}`)
-    return response.data
-}
-
-async function getOneInvite(inviteId){
-    const response = await api.get(`/events/invites/${inviteId}`)
-    return response.data
-}
-
 async function addGuest(eventId, guestId){
     const response = await api.post(`/events/${eventId}/add-guest`, guestId)
     return response.data
@@ -74,9 +59,6 @@ export {
     deleteOneEvent,
     getAllTypes,
     getAllCategories,
-    createInvite,
-    deleteOneInvite,
-    getOneInvite,
     addGuest,
     removeGuest
 }

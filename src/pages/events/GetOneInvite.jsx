@@ -1,4 +1,4 @@
-import { getOneInvite } from "../../services/eventService"
+import { getOneInvite } from "../../services/inviteService"
 import { useEffect, useState } from "react"
 import { useParams, Link } from "react-router"
 import Barcode from "react-barcode"
