@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createOneGuest } from "../../services/guestService" 
 import { useNavigate } from "react-router"
+import { toast } from "react-toastify";
 
 function CreateOneGuest() {
     const [formData, setFormData] = useState({
@@ -23,6 +24,7 @@ function CreateOneGuest() {
     async function handleSubmit(event){
         event.preventDefault()
         const response = await createOneGuest(formData)
+        toast.success("Guest created");
         navigate('/')
     }
 

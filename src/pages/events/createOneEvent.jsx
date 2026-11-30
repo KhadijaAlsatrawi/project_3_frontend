@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router"
 import { createOneEvent, getAllCategories, getAllTypes } from "../../services/eventService"
+import { toast } from "react-toastify";
 
 function CreateOneEvent() {
     const [formData, setFormData] = useState({
@@ -55,6 +56,7 @@ function CreateOneEvent() {
         event.preventDefault()
 
         await createOneEvent(formData)
+        toast.success("event created");
         navigate('/events')
     }
     return (

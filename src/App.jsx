@@ -1,5 +1,8 @@
 import { Route, Routes } from "react-router";
+import { ToastContainer } from "react-toastify";
+
 import Navbar from "./components/Navbar";
+
 import SignupPage from "./pages/auth/SignupPage";
 import Homepage from "./pages/Homepage";
 import SignInPage from "./pages/auth/SigninPage";
@@ -45,6 +48,7 @@ function App() {
                                                
 
       </Routes>
+      <ToastContainer />
     </div>
   );
 }

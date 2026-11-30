@@ -1,5 +1,6 @@
 
 import Spinner from "../../components/Spinner"
+import { toast } from "react-toastify";
 
 function UpdateOneEvent() {
     const [formData, setFormData] = useState({
@@ -75,6 +76,7 @@ function UpdateOneEvent() {
     async function handleSubmit(event) {
         event.preventDefault()
         const response = await updateOneEvent(eventId, formData)
+        toast.success("Event updated");
         navigate('/events')
     }
 
