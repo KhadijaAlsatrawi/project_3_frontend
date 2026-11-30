@@ -5,7 +5,8 @@ import { createOneEvent, getAllCategories, getAllTypes } from "../../services/ev
 function CreateOneEvent() {
     const [formData, setFormData] = useState({
         name: '',
-        dateTime: '',
+        date: '',
+        time: '',
         location: '',
         description: '',
         numberOfAttendees: '',
@@ -72,13 +73,24 @@ function CreateOneEvent() {
                 />
 
 
-                <label htmlFor="dateTime">Event Date/Time:</label>
+                <label htmlFor="date">Event Date:</label>
                 <input
                     type="date"
-                    id="dateTime"
-                    name="dateTime"
-                    value={formData.dateTime}
+                    id="date"
+                    name="date"
+                    value={formData.date}
                     onChange={handleChange}
+                    required
+                />
+
+                <label htmlFor="time">Event Time:</label>
+                <input
+                    type="time"
+                    id="time"
+                    name="time"
+                    value={formData.time}
+                    onChange={handleChange}
+                    required
                 />
 
                 <label htmlFor="location">Event Location:</label>

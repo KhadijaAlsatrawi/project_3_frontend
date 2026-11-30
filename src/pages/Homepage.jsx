@@ -1,54 +1,151 @@
-import { useState, useEffect } from "react"
-import { getAllGuests } from "../services/guestService"
-import { getAllEvents } from "../services/eventService"
-import { Link } from 'react-router'
+import { useState, useEffect } from "react";
+import { getAllGuests } from "../services/guestService";
+import { getAllEvents } from "../services/eventService";
+import { Link } from "react-router";
+import "./Homepage.css";
+import fallbackGuestImg from "../assets/updatedProfileIamge.jpg";
+import fallbackeventImg from "../assets/eventImage.jpg";
 
-function Homepage() {
 
-  const [guests, setGuests] = useState([])
 
-  const [events, setEvents] = useState([])
+const FALLBACK_EVENT_IMG = fallbackeventImg;
+const FALLBACK_GUEST_IMG = fallbackGuestImg;
+
+function formatEventDate(dateString) {
+  if (!dateString) return null;
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return null;
+
+  return {
+    day: date.toLocaleDateString("en-US", {
+      day: "2-digit",
+      timeZone: "UTC",
+    }),
+    month: date.toLocaleDateString("en-US", {
+      month: "short",
+      timeZone: "UTC",
+    }),
+  };
+}
+
+function Homepage({ searchQuery = "" }) {
+  const [guests, setGuests] = useState([]);
+  const [events, setEvents] = useState([]);
 
   async function loadEvents() {
-    const response = await getAllEvents()
-    setEvents(response)
+    const response = await getAllEvents();
+    setEvents(response || []);
   }
 
-
   async function loadGuests() {
-    const response = await getAllGuests()
-    setGuests(response)
+    const response = await getAllGuests();
+    setGuests(response || []);
   }
 
   useEffect(() => {
-    loadGuests()
-    loadEvents()
-  }, [])
-  return (
-    <div>
-      <h1>Home Page</h1>
-      <h2>UpComing Events</h2>
-      {events.length !== 0? events.map(oneEvent=>
-                <div key={oneEvent._id}>
-                    <h2>{oneEvent.name}</h2>
-                    <p><b>Location: </b>{oneEvent.location}</p>
-                    <p><b>Type: </b>{oneEvent.type.name}</p>
-                    <p><b>Category: </b>{oneEvent.category.name}</p>
-                    <Link to={`/events/${oneEvent._id}`}>See Details</Link>
-                </div>
-            ) :<p>No Events Found</p>}
-        
-      <h2>Exclusive Guests</h2>
-      {guests ? guests.map(oneGuest =>
-        <div key={oneGuest._id}>
-          <h3>{oneGuest.fullName}</h3>
-          <h3>{oneGuest.email}</h3>
-          <Link to={`/guests/${oneGuest._id}`}>View Guest Details</Link>
-        </div>
-      ) : <h3>No Guests Yet</h3>}
+    loadGuests();
+    loadEvents();
+  }, []);
 
+  const filteredEvents = events.filter((oneEvent) => {
+    const nameMatch = oneEvent.name
+      ?.toLowerCase()
+      .includes(searchQuery.toLowerCase());
+    const locationMatch = oneEvent.location
+      ?.toLowerCase()
+      .includes(searchQuery.toLowerCase());
+
+    return nameMatch || locationMatch;
+  });
+
+  return (
+    <div className="page-wrapper">
+      <main className="main-content">
+        <h1 className="hero-title">Discover Local Experiences</h1>
+
+        {/* Upcoming Events Section */}
+        <section className="section" aria-labelledby="upcoming-events-heading">
+          <h2 id="upcoming-events-heading" className="section-heading">
+            Upcoming Events
+          </h2>
+
+          {filteredEvents.length !== 0 ? (
+            <div className="events-grid">
+              {filteredEvents.map((oneEvent) => {
+                const formattedDate = formatEventDate(
+                  oneEvent.date ?? oneEvent.dateTime,
+                );
+
+                return (
+                  <article key={oneEvent._id} className="event-card">
+                    <Link
+                      to={`/events/${oneEvent._id}`}
+                      className="card-link-wrapper"
+                    >
+                      <div className="event-media">
+                        <img
+                          src={oneEvent.image || FALLBACK_EVENT_IMG}
+                          alt={oneEvent.name}
+                        />
+                        {formattedDate && (
+                          <div className="date-badge">
+                            <span className="date-day">{formattedDate.day}</span>
+                            <span className="date-month">{formattedDate.month}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="event-body">
+                        <div className="event-meta">
+                          <h3 className="event-title">{oneEvent.name}</h3>
+                          <p className="event-subtitle">
+                            {oneEvent.location}
+                            {oneEvent.category?.name
+                              ? ` • ${oneEvent.category.name}`
+                              : ""}
+                          </p>
+                        </div>
+                      </div>
+                    </Link>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="empty-state">No Events Found</p>
+          )}
+        </section>
+
+        {/* Exclusive Guests Section */}
+        <section className="section" aria-labelledby="exclusive-guests-heading">
+          <h2 id="exclusive-guests-heading" className="section-heading">
+            Exclusive Guests
+          </h2>
+
+          {guests && guests.length !== 0 ? (
+            <div className="guests-grid">
+              {guests.map((oneGuest) => (
+                <article key={oneGuest._id} className="guest-card">
+                  <div className="guest-portrait">
+                    <img
+                      src={oneGuest.profileImage || FALLBACK_GUEST_IMG}
+                      alt={oneGuest.fullName}
+                    />
+                  </div>
+                  <div className="guest-body">
+                    <h3 className="guest-name">{oneGuest.fullName}</h3>
+                    
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p className="empty-state">No Guests Yet</p>
+          )}
+        </section>
+      </main>
     </div>
-  )
+  );
 }
 
-export default Homepage
+export default Homepage;

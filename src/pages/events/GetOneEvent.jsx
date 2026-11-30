@@ -17,10 +17,11 @@ function GetOneEvent() {
   async function loadEvent() {
     const response = await getOneEvent(eventId)
 
-    const date = new Date(response.dateTime);
+    const date = new Date(response.date);
 
     const formatted = new Intl.DateTimeFormat("en-US", {
       dateStyle: "medium",
+      timeZone: "UTC",
     }).format(date);
 
     setEvent(response)
@@ -63,7 +64,7 @@ function GetOneEvent() {
       {event ? <div><h1>Event Details</h1>
         <h2>{event.name}</h2>
         <p><b>Date: </b>{formattedDate}</p>
-        <p><b>Time: </b>{event.dateTime}</p>
+        <p><b>Time: </b>{event.time}</p>
         <p><b>Location: </b>{event.location}</p>
         <p><b>Description: </b>{event.description}</p>
         <p><b>Number of attendees: </b>{event.numberOfAttendees}/{event.attendees.length}</p>
