@@ -68,6 +68,15 @@ function GetOneEvent() {
       console.log(err.response?.data)
     }
   }
+
+  async function handleFindInvite(){
+
+  }
+
+  async function handleDeleteInvite() {
+    
+  }
+  
   return (
     <div>
       {event ? <div><h1>Event Details</h1>
@@ -90,7 +99,17 @@ function GetOneEvent() {
             )}
           </>
           : <>No Guests</>}</div>
-        <button onClick={handleCreateInvite}>Get My Ticket</button>
+        {user.role === 'user' ?
+          event.attendees !== 0 ?
+            event.attendees.map(oneAttendee =>
+              oneAttendee === user._id ?
+                <>
+                  <button onClick={handleFindInvite}>View Invite</button>
+                  <button onClic={handleDeleteInvite}>Unregister</button>
+                </>
+            : <button onClick={handleCreateInvite}>Get My Ticket</button>)
+            : null
+          : null}
         {user._id === event.creator ?
           <div>
             <Link to='/guests/create'>Add new guest</Link>
