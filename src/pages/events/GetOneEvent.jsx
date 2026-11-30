@@ -11,14 +11,14 @@ function GetOneEvent() {
   const [formattedDate, setFormattedDate] = useState(null)
   const { user } = useAuth()
   const [formData, setFormData] = useState({
-    guest: ""
+    guestId: ""
   })
   const navigate = useNavigate()
 
   async function loadEvent() {
     const response = await getOneEvent(eventId)
 
-    const date = new Date(response.dateTime);
+    const date = new Date(response.date);
 
     const formatted = new Intl.DateTimeFormat("en-US", {
       dateStyle: "medium",
@@ -35,7 +35,7 @@ function GetOneEvent() {
 
   useEffect(() => {
     loadEvent()
-    loadGuests
+    loadGuests()
   }, [])
 
   function handleChange(event) {
@@ -45,53 +45,57 @@ function GetOneEvent() {
   async function handleSubmit(event) {
     try {
       event.preventDefault()
-      const response = await addGuest(eventId)
+      const response = await addGuest(eventId, formData)
       setFormData({
-        guest: ""
+        guestId: ""
       })
-      loadEvent
+      loadEvent()
     } catch (err) {
       setError(err.response.data.message)
     }
   }
 
-  async function handleRemoveGuest(guestId){
+  async function handleRemoveGuest(guestId) {
     await removeGuest(eventId, guestId)
     loadEvent()
   }
-  
+
   async function handleCreateInvite() {
     try {
-        const response = await createInvite(eventId)
-        navigate(`/events/invites/${response._id}`)
+      const response = await createInvite(eventId)
+      navigate(`/events/invites/${response._id}`)
     } catch (err) {
-        console.log(err.response?.data)
+      console.log(err.response?.data)
     }
-}   
+  }
   return (
     <div>
       {event ? <div><h1>Event Details</h1>
         <h2>{event.name}</h2>
         <p><b>Date: </b>{formattedDate}</p>
-        <p><b>Time: </b>{event.dateTime}</p>
+        <p><b>Time: </b>{event.time}</p>
         <p><b>Location: </b>{event.location}</p>
         <p><b>Description: </b>{event.description}</p>
-        <p><b>Number of attendees: </b>{event.numberOfAttendees}/{event.attendees.length}</p>
+        <p><b>Number of attendees: </b>{event.attendees.length} of {event.numberOfAttendees}</p>
         <p><b>Type: </b>{event.type.name}</p>
         <p><b>Category: </b>{event.category.name}</p>
-        <button onClick={handleCreateInvite}>Get My Ticket</button>
-        <p><b>Guests: </b>{event.guests.length !== 0 ?
+        <div><b>Guests: </b>{event.guests.length !== 0 ?
           <>
             {event.guests.map(oneGuest =>
-              <>{oneGuest.fullName}  {user._id === event.creator ? <button onClick={()=>{handleRemoveGuest(oneGuest._id)}}>Remove</button>: null}</>
+              <div key={oneGuest._id}>
+                {oneGuest.fullName}  {user._id === event.creator ?
+                  <button onClick={() => { handleRemoveGuest(oneGuest._id) }}>Remove</button>
+                  : null}
+              </div>
             )}
           </>
-          : <>No Guests</>}</p>
+          : <>No Guests</>}</div>
+        <button onClick={handleCreateInvite}>Get My Ticket</button>
         {user._id === event.creator ?
           <div>
             <Link to='/guests/create'>Add new guest</Link>
             <form onSubmit={handleSubmit}>
-              <select required name="guest" onChange={handleChange} value={formData.guest}>
+              <select required name="guestId" onChange={handleChange} value={formData.guestId}>
                 <option value="">Select Guest</option>
                 {guests.map(oneGuest =>
                   <option key={oneGuest._id} value={oneGuest._id}>
