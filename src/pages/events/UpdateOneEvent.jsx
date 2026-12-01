@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router"
 import { getOneEvent, updateOneEvent, getAllCategories, getAllTypes } from "../../services/eventService"
 import Spinner from "../../components/Spinner"
-import "./eventPages.css"
+import LocationMap from "../../components/LocationMap"
 
 function UpdateOneEvent() {
     const [formData, setFormData] = useState({
@@ -10,6 +10,8 @@ function UpdateOneEvent() {
         date: '',
         time: '',
         location: '',
+        latitude: '',
+        longitude: '',
         description: '',
         numberOfAttendees: '',
         type: '',
@@ -95,132 +97,91 @@ function UpdateOneEvent() {
         <div className="form-card">
             <h1>Edit Event</h1>
 
-            <form onSubmit={handleSubmit} className="event-form">
-                <div className="form-group">
-                    <label htmlFor="name">Event Name</label>
-                    <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        required
-                    />
-                </div>
+            <form onSubmit={handleSubmit}>
 
-                <div className="form-row">
-                    <div className="form-group">
-                        <label htmlFor="date">Date</label>
-                        <input
-                            type="date"
-                            id="date"
-                            name="date"
-                            value={formData?.date?.slice(0, 10) || ''}
-                            onChange={handleChange}
-                            required
-                        />
-                    </div>
+                <label htmlFor="name">Event name:</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                />
 
-                    <div className="form-group">
-                        <label htmlFor="time">Time</label>
-                        <input
-                            type="text"
-                            id="time"
-                            name="time"
-                            value={formData.time}
-                            onChange={handleChange}
-                            required
-                        />
-                    </div>
-                </div>
 
-                <div className="form-row">
-                    <div className="form-group">
-                        <label htmlFor="location">Location</label>
-                        <input
-                            type="text"
-                            id="location"
-                            name="location"
-                            value={formData.location}
-                            onChange={handleChange}
-                            required
-                        />
-                    </div>
+                <label htmlFor="date">Event Date:</label>
+                <input
+                    type="date"
+                    id="date"
+                    name="date"
+                    value={formData?.date?.slice(0, 10)}
+                    onChange={handleChange}
+                />
 
-                    <div className="form-group">
-                        <label htmlFor="numberOfAttendees">Max Attendees</label>
-                        <input
-                            type="number"
-                            id="numberOfAttendees"
-                            name="numberOfAttendees"
-                            min="1"
-                            value={formData.numberOfAttendees}
-                            onChange={handleChange}
-                            required
-                        />
-                    </div>
-                </div>
+                <label htmlFor="time">Event Time:</label>
+                <input
+                    type="text"
+                    id="time"
+                    name="time"
+                    value={formData.time}
+                    onChange={handleChange}
+                />
 
-                <div className="form-row">
-                    <div className="form-group">
-                        <label htmlFor="type">Event Type</label>
-                        <select
-                            required
-                            onChange={handleChange}
-                            name="type"
-                            id="type"
-                            value={formData.type?._id || formData.type || ''}
-                        >
-                            <option value="">Select Type</option>
-                            {types.map((oneType) => (
-                                <option key={oneType._id} value={oneType._id}>
-                                    {oneType.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+                <label htmlFor="location">Event Location:</label>
+                <input
+                    type="text"
+                    id="location"
+                    name="location"
+                    value={formData.location}
+                    onChange={handleChange}
+                />
 
-                    <div className="form-group">
-                        <label htmlFor="category">Event Category</label>
-                        <select
-                            required
-                            onChange={handleChange}
-                            name="category"
-                            id="category"
-                            value={formData.category?._id || formData.category || ''}
-                        >
-                            <option value="">Select Category</option>
-                            {categories.map((oneCategory) => (
-                                <option key={oneCategory._id} value={oneCategory._id}>
-                                    {oneCategory.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                </div>
+                <p>Select the event location on the map:</p>
+                <LocationMap
+                    latitude={formData.latitude}
+                    longitude={formData.longitude}
+                    onSelect={handleLocationSelect}
+                />
 
-                <div className="form-group">
-                    <label htmlFor="description">Description</label>
-                    <textarea
-                        id="description"
-                        name="description"
-                        value={formData.description}
-                        onChange={handleChange}
-                    />
-                </div>
+                <label htmlFor="description">Event Description:</label>
+                <input
+                    type="text"
+                    id="description"
+                    name="description"
+                    value={formData.description}
+                    onChange={handleChange}
+                />
 
-                <div className="form-actions">
-                    <button
-                        type="button"
-                        className="btn-cancel"
-                        onClick={() => navigate(-1)}
-                    >
-                        Cancel
-                    </button>
-                    <button type="submit" className="btn-submit">
-                        Edit
-                    </button>
-                </div>
+                <label htmlFor="numberOfAttendees">Event Number Of Attendees:</label>
+                <input
+                    type="number"
+                    id="numberOfAttendees"
+                    name="numberOfAttendees"
+                    value={formData.numberOfAttendees}
+                    onChange={handleChange}
+                />
+
+                <label htmlFor="type">Event type:</label>
+                <select required onChange={handleChange} name="type" id="type" value={formData.type._id}>
+                    <option value="">Select Type</option>
+                    {types.map((oneType) =>
+                        <option key={oneType._id} value={oneType._id}>{oneType.name}</option>
+                    )}
+
+
+                </select>
+
+                <label htmlFor="category">Event category:</label>
+                <select required onChange={handleChange} name="category" id="category" value={formData.category._id}>
+                    <option value="">Select Category</option>
+                    {categories.map((onecategory) =>
+                        <option key={onecategory._id} value={onecategory._id}>{onecategory.name}</option>
+                    )}
+
+
+                </select>
+
+                <button>Edit</button>
             </form>
         </div>
     )

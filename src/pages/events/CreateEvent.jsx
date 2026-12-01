@@ -1,20 +1,20 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router"
 import { createOneEvent, getAllCategories, getAllTypes } from "../../services/eventService"
+import LocationMap from "../../components/LocationMap"
 
-function CreateOneEvent() {
+function CreateEvent() {
     const [formData, setFormData] = useState({
         name: '',
         date: '',
         time: '',
         location: '',
+        latitude: '',
+        longitude: '',
         description: '',
         numberOfAttendees: '',
         type: '',
         category: '',
-
-
-
     })
     const [types, setTypes] = useState([])
     const [categories, setCategories] = useState([])
@@ -57,6 +57,13 @@ function CreateOneEvent() {
         await createOneEvent(formData)
         navigate('/events')
     }
+    function handleLocationSelect(lat, lng) {
+        setFormData(previousData => ({
+            ...previousData,
+            latitude: lat,
+            longitude: lng
+    }))
+}
     return (
         <div>
             <h1>Add Event</h1>
@@ -72,7 +79,6 @@ function CreateOneEvent() {
                     onChange={handleChange}
                 />
 
-
                 <label htmlFor="date">Event Date:</label>
                 <input
                     type="date"
@@ -80,17 +86,15 @@ function CreateOneEvent() {
                     name="date"
                     value={formData.date}
                     onChange={handleChange}
-                    required
                 />
 
                 <label htmlFor="time">Event Time:</label>
                 <input
-                    type="time"
+                    type="text"
                     id="time"
                     name="time"
                     value={formData.time}
                     onChange={handleChange}
-                    required
                 />
 
                 <label htmlFor="location">Event Location:</label>
@@ -100,6 +104,13 @@ function CreateOneEvent() {
                     name="location"
                     value={formData.location}
                     onChange={handleChange}
+                />
+
+                <p>Select the event location on the map:</p>
+                <LocationMap
+                    latitude={formData.latitude}
+                    longitude={formData.longitude}
+                    onSelect={handleLocationSelect}
                 />
 
                 <label htmlFor="description">Event Description:</label>
@@ -146,4 +157,4 @@ function CreateOneEvent() {
     )
 }
 
-export default CreateOneEvent
+export default CreateEvent
