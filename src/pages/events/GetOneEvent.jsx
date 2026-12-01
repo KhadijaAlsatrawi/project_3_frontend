@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { getOneEvent, addGuest, removeGuest } from "../../services/eventService"
+import { getOneEvent, addGuest, removeGuest, deleteOneEvent } from "../../services/eventService"
 import { createInvite, findMyInvite, deleteOneInvite } from "../../services/inviteService"
 import { getAllGuests } from "../../services/guestService"
 import { Link, useParams, useNavigate } from "react-router"
@@ -110,6 +110,16 @@ function GetOneEvent() {
     }
   }
 
+  async function handledeleteEvent() {
+    try {
+      await deleteOneEvent(eventId)
+      toast.success("Event deleted")
+      navigate('/events/my-events')
+    } catch (err) {
+      console.log(err.response?.data)
+    }
+  }
+
   if (loading) {
     return (<Spinner />)
   }
@@ -174,6 +184,8 @@ function GetOneEvent() {
                   </select>
                   <button>Add</button>
                 </form>
+                <Link to={`/events/${eventId}/edit`}>Update event</Link>
+                <button onClick={handledeleteEvent}>Delete Event</button>
               </div>
               : <div></div>
           : null}
