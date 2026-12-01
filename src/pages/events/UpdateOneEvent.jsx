@@ -1,4 +1,6 @@
-
+import { useEffect, useState } from "react"
+import { useNavigate, useParams } from "react-router"
+import { getOneEvent, updateOneEvent, getAllCategories, getAllTypes } from "../../services/eventService"
 import Spinner from "../../components/Spinner"
 import LocationMap from "../../components/LocationMap"
 
@@ -32,11 +34,10 @@ function UpdateOneEvent() {
         try {
             setLoading(true)
             const response = await getOneEvent(eventId)
-            console.log(response)
             setFormData(response)
             setError(false)
         } catch (err) {
-            setError(err.response.data.message)
+            setError(err.response?.data?.message || "Failed to load event.")
         } finally {
             setLoading(false)
         }
@@ -49,11 +50,10 @@ function UpdateOneEvent() {
             setTypes(response)
             setError(false)
         } catch (err) {
-            setError(err.response.data.message)
+            setError(err.response?.data?.message || "Failed to load event types.")
         } finally {
             setLoading(false)
         }
-
     }
 
     async function loadCategories() {
@@ -63,12 +63,12 @@ function UpdateOneEvent() {
             setCategories(response)
             setError(false)
         } catch (err) {
-            setError(err.response.data.message)
+            setError(err.response?.data?.message || "Failed to load event categories.")
         } finally {
             setLoading(false)
         }
-
     }
+
     useEffect(() => {
         loadTypes()
         loadCategories()
@@ -77,21 +77,24 @@ function UpdateOneEvent() {
 
     async function handleSubmit(event) {
         event.preventDefault()
-        const response = await updateOneEvent(eventId, formData)
+        await updateOneEvent(eventId, formData)
         navigate('/events')
     }
 
     if (loading) {
-        return (<Spinner />)
+        return <Spinner />
     }
 
     if (error) {
-        return (<p>{error}</p>)
+        return (
+            <div className="form-card">
+                <p>{error}</p>
+            </div>
+        )
     }
 
     return (
-
-        <div>
+        <div className="form-card">
             <h1>Edit Event</h1>
 
             <form onSubmit={handleSubmit}>
@@ -180,7 +183,6 @@ function UpdateOneEvent() {
 
                 <button>Edit</button>
             </form>
-
         </div>
     )
 }
