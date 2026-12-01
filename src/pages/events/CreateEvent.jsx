@@ -1,20 +1,20 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router"
 import { createOneEvent, getAllCategories, getAllTypes } from "../../services/eventService"
+import LocationMap from "../../components/LocationMap"
 
-function CreateOneEvent() {
+function CreateEvent() {
     const [formData, setFormData] = useState({
         name: '',
         date: '',
         time: '',
         location: '',
+        latitude: '',
+        longitude: '',
         description: '',
         numberOfAttendees: '',
         type: '',
         category: '',
-
-
-
     })
     const [types, setTypes] = useState([])
     const [categories, setCategories] = useState([])
@@ -57,6 +57,13 @@ function CreateOneEvent() {
         await createOneEvent(formData)
         navigate('/events')
     }
+    function handleLocationSelect(lat, lng) {
+        setFormData(previousData => ({
+            ...previousData,
+            latitude: lat,
+            longitude: lng
+    }))
+}
     return (
         <div>
             <h1>Add Event</h1>
@@ -97,6 +104,13 @@ function CreateOneEvent() {
                     name="location"
                     value={formData.location}
                     onChange={handleChange}
+                />
+
+                <p>Select the event location on the map:</p>
+                <LocationMap
+                    latitude={formData.latitude}
+                    longitude={formData.longitude}
+                    onSelect={handleLocationSelect}
                 />
 
                 <label htmlFor="description">Event Description:</label>
@@ -143,4 +157,4 @@ function CreateOneEvent() {
     )
 }
 
-export default CreateOneEvent
+export default CreateEvent

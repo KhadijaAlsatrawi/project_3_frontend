@@ -1,5 +1,6 @@
 
 import Spinner from "../../components/Spinner"
+import LocationMap from "../../components/LocationMap"
 
 function UpdateOneEvent() {
     const [formData, setFormData] = useState({
@@ -7,6 +8,8 @@ function UpdateOneEvent() {
         date: '',
         time: '',
         location: '',
+        latitude: '',
+        longitude: '',
         description: '',
         numberOfAttendees: '',
         type: '',
@@ -128,6 +131,13 @@ function UpdateOneEvent() {
                     name="location"
                     value={formData.location}
                     onChange={handleChange}
+                />
+
+                <p>Select the event location on the map:</p>
+                <LocationMap
+                    latitude={formData.latitude}
+                    longitude={formData.longitude}
+                    onSelect={handleLocationSelect}
                 />
 
                 <label htmlFor="description">Event Description:</label>

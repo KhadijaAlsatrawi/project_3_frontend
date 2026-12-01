@@ -5,6 +5,7 @@ import { getAllGuests } from "../../services/guestService"
 import { Link, useParams, useNavigate } from "react-router"
 import { useAuth } from "../../context/AuthContext"
 import Spinner from "../../components/Spinner"
+import LocationMap from "../../components/LocationMap"
 
 function GetOneEvent() {
   const [event, setEvent] = useState(null)
@@ -116,6 +117,14 @@ function GetOneEvent() {
         <p><b>Date: </b>{formattedDate}</p>
         <p><b>Time: </b>{event.time}</p>
         <p><b>Location: </b>{event.location}</p>
+        {event.latitude != null && event.longitude != null ? (
+            <LocationMap
+                latitude={event.latitude}
+                longitude={event.longitude}
+            />
+        ) : (
+            <p>No map location available</p>
+        )}
         <p><b>Description: </b>{event.description}</p>
         <p><b>Number of attendees: </b>{event.attendees.length} of {event.numberOfAttendees}</p>
         <p><b>Type: </b>{event.type.name}</p>
