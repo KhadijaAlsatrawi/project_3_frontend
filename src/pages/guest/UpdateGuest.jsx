@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router";
 import { getOneGuest, updateGuest } from "../../services/guestService";
 import Spinner from "../../components/Spinner";
 import "../events/eventPages.css";
+import { toast } from "react-toastify";
 
 function UpdateGuest() {
   const [formData, setFormData] = useState({
@@ -47,6 +48,7 @@ function UpdateGuest() {
   async function handleSubmit(event) {
     event.preventDefault();
     await updateGuest(guestId, formData);
+    toast.success("Guest updated")
     navigate("/guests");
   }
 

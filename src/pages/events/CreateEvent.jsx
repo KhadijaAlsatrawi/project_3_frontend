@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router"
 import { createOneEvent, getAllCategories, getAllTypes } from "../../services/eventService"
+import { toast } from "react-toastify";
 import LocationMap from "../../components/LocationMap"
 
 function CreateEvent() {
@@ -55,6 +56,7 @@ function CreateEvent() {
         event.preventDefault()
 
         await createOneEvent(formData)
+        toast.success("Event created")
         navigate('/events')
     }
     function handleLocationSelect(lat, lng) {

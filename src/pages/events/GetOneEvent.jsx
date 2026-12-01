@@ -6,6 +6,7 @@ import { Link, useParams, useNavigate } from "react-router"
 import { useAuth } from "../../context/AuthContext"
 import Spinner from "../../components/Spinner"
 import LocationMap from "../../components/LocationMap"
+import { toast } from "react-toastify";
 
 function GetOneEvent() {
   const [event, setEvent] = useState(null)
@@ -65,6 +66,7 @@ function GetOneEvent() {
       setFormData({
         guestId: ""
       })
+      toast.success("Guest added")
       loadEvent()
     } catch (err) {
       setError(err.response.data.message)
@@ -73,12 +75,14 @@ function GetOneEvent() {
 
   async function handleRemoveGuest(guestId) {
     await removeGuest(eventId, guestId)
+    toast.success("Guest removed")
     loadEvent()
   }
 
   async function handleCreateInvite() {
     try {
       const response = await createInvite(eventId)
+      toast.success("Invite created")
       navigate(`/invites/${response._id}`)
     } catch (err) {
       console.log(err.response?.data)
@@ -98,6 +102,7 @@ function GetOneEvent() {
     try {
       const response = await findMyInvite(eventId)
       await deleteOneInvite(response._id)
+      toast.success("Invite deleted")
       loadEvent()
       loadGuests()
     } catch (err) {
