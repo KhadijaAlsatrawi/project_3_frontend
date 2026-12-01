@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { createOneGuest } from "../../services/guestService" 
-import { useNavigate } from "react-router"
+import { createOneGuest } from "../../services/guestService";
+import { useNavigate } from "react-router";
+import "../guest/guestPages.css";
 
 function CreateOneGuest() {
     const [formData, setFormData] = useState({
@@ -8,8 +9,8 @@ function CreateOneGuest() {
         email: '',
         phoneNumber: '',
         profileImage: ''
-    })
-    const navigate = useNavigate()
+    });
+    const navigate = useNavigate();
 
     function handleChange(event) {
         const { name, type, value, checked } = event.target;
@@ -20,56 +21,75 @@ function CreateOneGuest() {
         }));
     }
 
-    async function handleSubmit(event){
-        event.preventDefault()
-        const response = await createOneGuest(formData)
-        navigate('/')
+    async function handleSubmit(event) {
+        event.preventDefault();
+        await createOneGuest(formData);
+        navigate('/');
     }
 
     return (
-        <div>
+        <div className="form-card">
             <h1>Create Guest</h1>
-            <form onSubmit={handleSubmit}>
-                <label htmlFor="fullName">Full Name: </label>
-                <input 
-                type="text"
-                name="fullName"
-                id="fullName"
-                value={formData.fullName}
-                onChange={handleChange}
-                />
 
-                <label htmlFor="email">Email: </label>
-                <input 
-                type="text"
-                name="email"
-                id="email"
-                value={formData.email}
-                onChange={handleChange}
-                />
+            <form onSubmit={handleSubmit} className="event-form">
+                <div className="form-group">
+                    <label htmlFor="fullName">Full Name</label>
+                    <input
+                        type="text"
+                        name="fullName"
+                        id="fullName"
+                        placeholder="Enter full name"
+                        value={formData.fullName}
+                        onChange={handleChange}
+                        required
+                    />
+                </div>
 
-                <label htmlFor="phoneNumber">Phone Number: </label>
-                <input 
-                type="text"
-                name="phoneNumber"
-                id="phoneNumber"
-                checked={formData.phoneNumber}
-                onChange={handleChange}
-                />
+                <div className="form-row">
+                    <div className="form-group">
+                        <label htmlFor="email">Email</label>
+                        <input
+                            type="email"
+                            name="email"
+                            id="email"
+                            placeholder="guest@example.com"
+                            value={formData.email}
+                            onChange={handleChange}
+                            required
+                        />
+                    </div>
 
-                <label htmlFor="profileImage">Profile Image: </label>
-                <input 
-                type="text"
-                name="profileImage"
-                id="profileImage"
-                checked={formData.profileImage}
-                onChange={handleChange}
-                />
+                    <div className="form-group">
+                        <label htmlFor="phoneNumber">Phone Number</label>
+                        <input
+                            type="tel"
+                            name="phoneNumber"
+                            id="phoneNumber"
+                            placeholder="e.g., +973 3300 0000"
+                            value={formData.phoneNumber}
+                            onChange={handleChange}
+                        />
+                    </div>
+                </div>
 
-                <button>Create Guest</button>
+                <div className="form-group">
+                    <label htmlFor="profileImage">Profile Image</label>
+                    <input
+                        type="url"
+                        name="profileImage"
+                        id="profileImage"
+                        placeholder="https://example.com/avatar.jpg"
+                        value={formData.profileImage}
+                        onChange={handleChange}
+                    />
+                </div>
+
+                <div className="form-actions">
+                    <button type="submit" className="btn-submit">Create Guest</button>
+                </div>
             </form>
         </div>
-    )
+    );
 }
 
-export default CreateOneGuest
+export default CreateOneGuest;
