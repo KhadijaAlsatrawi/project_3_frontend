@@ -139,9 +139,7 @@ function Navbar({
       </div>
 
       <nav className="nav-links" aria-label="Main navigation">
-        <Link to="/" className="nav-pill">
-          Homepage
-        </Link>
+        
 
         {user ? (
           <>
