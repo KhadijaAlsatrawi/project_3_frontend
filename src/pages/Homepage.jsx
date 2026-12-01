@@ -35,6 +35,7 @@ function Homepage({ searchQuery = "" }) {
   async function loadEvents() {
     const response = await getAllEvents();
     setEvents(response || []);
+    setGuests(response.guests ||[])
   }
 
   async function loadGuests() {
@@ -43,7 +44,7 @@ function Homepage({ searchQuery = "" }) {
   }
 
   useEffect(() => {
-    loadGuests();
+    //loadGuests();
     loadEvents();
   }, []);
 

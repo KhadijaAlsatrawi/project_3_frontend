@@ -24,12 +24,12 @@ function GetOneEvent() {
       setLoading(true)
       const response = await getOneEvent(eventId)
 
-    const date = new Date(response.date);
+      const date = new Date(response.date);
 
-    const formatted = new Intl.DateTimeFormat("en-US", {
-      dateStyle: "medium",
-      timeZone: "UTC",
-    }).format(date);
+      const formatted = new Intl.DateTimeFormat("en-US", {
+        dateStyle: "medium",
+        timeZone: "UTC",
+      }).format(date);
 
       setEvent(response)
       setFormattedDate(formatted)
@@ -42,8 +42,10 @@ function GetOneEvent() {
   }
 
   async function loadGuests() {
-    const response = await getAllGuests()
-    setGuests(response)
+    if (user) {
+      const response = await getAllGuests()
+      setGuests(response)
+    }
   }
 
   useEffect(() => {
@@ -125,41 +127,42 @@ function GetOneEvent() {
           <>
             {event.guests.map(oneGuest =>
               <div key={oneGuest._id}>
-                {oneGuest.fullName}  {user._id === event.creator ?
+                {oneGuest.fullName}  {user? user._id === event.creator ?
                   <button onClick={() => { handleRemoveGuest(oneGuest._id) }}>Remove</button>
-                  : null}
+                  : null : null}
               </div>
             )}
           </>
           : <>No Guests</>}</div>
-        {user.role === 'user' ?
-          <div>
-            {event.attendees !== 0 ?
-              event.attendees.includes(user._id) ?
-                <>
-                  <button onClick={handleFindInvite}>View Invite</button>
-                  <button onClick={handleDeleteInvite}>Unregister</button>
-                </>
-                : <button onClick={handleCreateInvite}>Register</button>
-              : null}
-          </div>
+        {user ?
+          user.role === 'user' ?
+            <div>
+              {event.attendees !== 0 ?
+                event.attendees.includes(user._id) ?
+                  <>
+                    <button onClick={handleFindInvite}>View Invite</button>
+                    <button onClick={handleDeleteInvite}>Unregister</button>
+                  </>
+                  : <button onClick={handleCreateInvite}>Register</button>
+                : null}
+            </div>
+            : user._id === event.creator ?
+              <div>
+                <Link to='/guests/create'>Add new guest</Link>
+                <form onSubmit={handleSubmit}>
+                  <select required name="guestId" onChange={handleChange} value={formData.guestId}>
+                    <option value="">Select Guest</option>
+                    {guests.map(oneGuest =>
+                      <option key={oneGuest._id} value={oneGuest._id}>
+                        {oneGuest.fullName}
+                      </option>
+                    )}
+                  </select>
+                  <button>Add</button>
+                </form>
+              </div>
+              : <div></div>
           : null}
-        {user._id === event.creator ?
-          <div>
-            <Link to='/guests/create'>Add new guest</Link>
-            <form onSubmit={handleSubmit}>
-              <select required name="guestId" onChange={handleChange} value={formData.guestId}>
-                <option value="">Select Guest</option>
-                {guests.map(oneGuest =>
-                  <option key={oneGuest._id} value={oneGuest._id}>
-                    {oneGuest.fullName}
-                  </option>
-                )}
-              </select>
-              <button>Add</button>
-            </form>
-          </div>
-          : <div></div>}
       </div>
         : null}
     </div>
