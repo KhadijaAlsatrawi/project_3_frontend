@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router"
 import { createOneEvent, getAllCategories, getAllTypes } from "../../services/eventService"
@@ -18,6 +19,7 @@ function CreateEvent() {
         type: '',
         category: '',
     })
+
     const [types, setTypes] = useState([])
     const [categories, setCategories] = useState([])
     const [eventImage, setEventImage] = useState(null)
@@ -29,6 +31,7 @@ function CreateEvent() {
             const response = await getAllTypes()
             setTypes(response)
         } catch (error) {
+            console.log(error)
         }
     }
 
@@ -37,6 +40,7 @@ function CreateEvent() {
             const response = await getAllCategories()
             setCategories(response)
         } catch (error) {
+            console.log(error)
         }
     }
 
@@ -46,11 +50,27 @@ function CreateEvent() {
     }, [])
 
     function handleChange(event) {
-        setFormData({ ...formData, [event.target.name]: event.target.value })
+        setFormData({
+            ...formData,
+            [event.target.name]: event.target.value
+        })
+    }
+
+    function handleImageChange(event) {
+        setEventImage(event.target.files[0] || null)
+    }
+
+    function handleLocationSelect(lat, lng) {
+        setFormData(previousData => ({
+            ...previousData,
+            latitude: lat,
+            longitude: lng
+        }))
     }
 
     async function handleSubmit(event) {
         event.preventDefault()
+
         const data = new FormData()
 
         data.append("name", formData.name)
@@ -78,25 +98,11 @@ function CreateEvent() {
             navigate('/events')
 
         } catch (err) {
-            if (err.response) {
-                console.log(err.response.data)
-            } else {
-                console.log(err.message)
-                }
-            }
+            console.error("Failed to create event:", err)
+            toast.error(err.response?.data?.message || "Failed to create event.")
         }
+    }
 
-    function handleLocationSelect(lat, lng) {
-        setFormData(previousData => ({
-            ...previousData,
-            latitude: lat,
-            longitude: lng
-        }))
-    }
-    
-    function handleImageChange(event) {
-        setEventImage(event.target.files[0])
-    }
     return (
         <div className="page-wrapper">
             <main className="main-content">
@@ -104,6 +110,7 @@ function CreateEvent() {
                     <h1>Add Event</h1>
 
                     <form className="event-form" onSubmit={handleSubmit}>
+
                         <div className="form-group">
                             <label htmlFor="name">Event name:</label>
                             <input
@@ -145,13 +152,16 @@ function CreateEvent() {
                                 type="text"
                                 id="location"
                                 name="location"
-                                value={formData.location}
+                                value={formData.location || ''}
                                 onChange={handleChange}
                             />
                         </div>
 
                         <div className="form-group">
-                            <p className="map-section-label">Select the event location on the map:</p>
+                            <p className="map-section-label">
+                                Select the event location on the map:
+                            </p>
+
                             <div className="map-box">
                                 <LocationMap
                                     latitude={formData.latitude}
@@ -174,7 +184,10 @@ function CreateEvent() {
 
                         <div className="form-row">
                             <div className="form-group">
-                                <label htmlFor="numberOfAttendees">Event Number Of Attendees:</label>
+                                <label htmlFor="numberOfAttendees">
+                                    Event Number Of Attendees:
+                                </label>
+
                                 <input
                                     type="number"
                                     id="numberOfAttendees"
@@ -186,10 +199,20 @@ function CreateEvent() {
 
                             <div className="form-group">
                                 <label htmlFor="type">Event type:</label>
-                                <select required onChange={handleChange} name="type" id="type" value={formData.type}>
+
+                                <select
+                                    required
+                                    onChange={handleChange}
+                                    name="type"
+                                    id="type"
+                                    value={formData.type}
+                                >
                                     <option value="">Select Type</option>
+
                                     {types.map((oneType) =>
-                                        <option key={oneType._id} value={oneType._id}>{oneType.name}</option>
+                                        <option key={oneType._id} value={oneType._id}>
+                                            {oneType.name}
+                                        </option>
                                     )}
                                 </select>
                             </div>
@@ -197,35 +220,75 @@ function CreateEvent() {
 
                         <div className="form-group">
                             <label htmlFor="category">Event category:</label>
-                            <select required onChange={handleChange} name="category" id="category" value={formData.category}>
+
+                            <select
+                                required
+                                onChange={handleChange}
+                                name="category"
+                                id="category"
+                                value={formData.category}
+                            >
                                 <option value="">Select Category</option>
+
                                 {categories.map((onecategory) =>
-                                    <option key={onecategory._id} value={onecategory._id}>{onecategory.name}</option>
+                                    <option key={onecategory._id} value={onecategory._id}>
+                                        {onecategory.name}
+                                    </option>
                                 )}
                             </select>
                         </div>
-                <label htmlFor="category">Event category:</label>
-                <select required onChange={handleChange} name="category" id="category" value={formData.category}>
-                    <option value="">Select Category</option>
-                    {categories.map((onecategory) => 
-                        <option key={onecategory._id} value={onecategory._id}>{onecategory.name}</option>
-                    )}
 
+                        {/* Event Image Upload */}
+                        <div className="form-group">
+                            <label>Event Image:</label>
 
-                </select>
+                            <div className="event-image-upload">
 
-                <label htmlFor="eventImage">Event Image:</label>
-                <input
-                    type="file"
-                    id="eventImage"
-                    name="eventImage"
-                    accept="image/*"
-                    onChange={handleImageChange}
-                />
+                                <label
+                                    htmlFor="eventImage"
+                                    className="upload-area"
+                                >
+                                    <span className="upload-icon">
+                                        <i className="fa-regular fa-image"></i>
+                                    </span>
+
+                                    <span className="upload-title">
+                                        Upload Event Image
+                                    </span>
+
+                                    <span className="upload-description">
+                                        PNG, JPG or JPEG
+                                    </span>
+
+                                    <span className="upload-button">
+                                        Choose Image
+                                    </span>
+
+                                    <span className="upload-filename">
+                                        {eventImage
+                                            ? eventImage.name
+                                            : "No image selected"}
+                                    </span>
+                                </label>
+
+                                <input
+                                    type="file"
+                                    id="eventImage"
+                                    name="eventImage"
+                                    accept="image/png, image/jpeg, image/jpg"
+                                    onChange={handleImageChange}
+                                    className="event-image-input"
+                                />
+
+                            </div>
+                        </div>
 
                         <div className="form-actions">
-                            <button type="submit" className="btn-submit">Add +</button>
+                            <button type="submit" className="btn-submit">
+                                Add +
+                            </button>
                         </div>
+
                     </form>
                 </div>
             </main>
