@@ -1,10 +1,13 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router";
 import { getAllGuests } from "../services/guestService";
-import { getAllEvents } from "../services/eventService";
-import { Link } from "react-router";
+import { deleteOneEvent, getAllEvents } from "../services/eventService";
+import { useAuth } from "../context/AuthContext";
+import { EventPopup } from "../components/js/EventPopup";
 import "./Homepage.css";
 import fallbackGuestImg from "../assets/updatedProfileIamge.jpg";
 import fallbackeventImg from "../assets/eventImage.jpg";
+import { toast } from "react-toastify";
 
 const FALLBACK_EVENT_IMG = fallbackeventImg;
 const FALLBACK_GUEST_IMG = fallbackGuestImg;
@@ -27,8 +30,11 @@ function formatEventDate(dateString) {
 }
 
 function Homepage({ searchQuery = "" }) {
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const [guests, setGuests] = useState([]);
   const [events, setEvents] = useState([]);
+  const [selectedEvent, setSelectedEvent] = useState(null);
 
   async function loadEvents() {
     try {
@@ -72,6 +78,43 @@ function Homepage({ searchQuery = "" }) {
     return nameMatch || locationMatch;
   });
 
+  function handleEditEvent(eventItem) {
+    const id = eventItem._id || eventItem.id;
+    setSelectedEvent(null);
+    navigate(`/events/${id}/edit`);
+  }
+
+  async function handleDeleteEvent(eventId) {
+    try {
+      await deleteOneEvent(eventId);
+      setEvents((prev) =>
+        prev.filter((item) => (item._id || item.id) !== eventId)
+      );
+      setSelectedEvent(null);
+    } catch (error) {
+      console.error("Failed to delete event:", error);
+      toast.error(error.response?.data?.message || "Failed to delete event.");
+    }
+  }
+
+  const creatorId =
+    typeof selectedEvent?.creator === "object"
+      ? selectedEvent.creator?._id
+      : selectedEvent?.creator;
+  const userId = user?._id || user?.id;
+  const canManageEvent =
+    user?.role === "creator" &&
+    creatorId &&
+    userId &&
+    String(creatorId) === String(userId);
+
+  const popupEvent = selectedEvent
+    ? {
+        ...selectedEvent,
+        imageUrl: selectedEvent.image || FALLBACK_EVENT_IMG,
+      }
+    : null;
+
   return (
     <div className="page-wrapper">
       <main className="main-content">
@@ -87,15 +130,24 @@ function Homepage({ searchQuery = "" }) {
             <div className="events-grid">
               {filteredEvents.map((oneEvent) => {
                 const formattedDate = formatEventDate(
-                  oneEvent.date ?? oneEvent.dateTime,
+                  oneEvent.date ?? oneEvent.dateTime
                 );
 
                 return (
-                  <article key={oneEvent._id} className="event-card">
-                    <Link
-                      to={`/events/${oneEvent._id}`}
-                      className="card-link-wrapper"
-                    >
+                  <article
+                    key={oneEvent._id}
+                    className="event-card"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedEvent(oneEvent)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedEvent(oneEvent);
+                      }
+                    }}
+                  >
+                    <div className="card-link-wrapper">
                       <div className="event-media">
                         <img
                           src={oneEvent.image || FALLBACK_EVENT_IMG}
@@ -104,7 +156,9 @@ function Homepage({ searchQuery = "" }) {
                         {formattedDate && (
                           <div className="date-badge">
                             <span className="date-day">{formattedDate.day}</span>
-                            <span className="date-month">{formattedDate.month}</span>
+                            <span className="date-month">
+                              {formattedDate.month}
+                            </span>
                           </div>
                         )}
                       </div>
@@ -120,7 +174,7 @@ function Homepage({ searchQuery = "" }) {
                           </p>
                         </div>
                       </div>
-                    </Link>
+                    </div>
                   </article>
                 );
               })}
@@ -157,6 +211,14 @@ function Homepage({ searchQuery = "" }) {
           )}
         </section>
       </main>
+
+      <EventPopup
+        event={popupEvent}
+        canManage={canManageEvent}
+        onClose={() => setSelectedEvent(null)}
+        onEdit={handleEditEvent}
+        onDelete={handleDeleteEvent}
+      />
     </div>
   );
 }
