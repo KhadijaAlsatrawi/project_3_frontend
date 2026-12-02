@@ -250,28 +250,34 @@
   }
 }
 
-
 /* Form Card Container */
 .form-card {
   width: 100%;
   max-width: 720px;
   margin: 40px auto;
   background-color: #14263d;
-  border: 1.5px solid #e6cfa3; /* Soft gold outline */
+  border: 1.5px solid #e6cfa3;
   border-radius: 18px;
   padding: 36px 40px;
   box-shadow:
     0 20px 40px rgba(0, 0, 0, 0.35),
-    0 0 24px rgba(230, 207, 163, 0.14); /* Subtle soft gold glow */
+    0 0 24px rgba(230, 207, 163, 0.14);
   box-sizing: border-box;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Wider card option when displaying a map alongside fields */
+.form-card--wide {
+  max-width: 1040px;
 }
 
 /* Heading */
 .form-card h1 {
   color: #ffffff;
-  font-size: 1.85rem;
-  font-weight: 700;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(2rem, 3vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.15;
   margin: 0 0 24px 0;
 }
 
@@ -294,11 +300,13 @@
   gap: 8px;
 }
 
-/* Labels */
-.form-group label {
+/* Labels & Map Prompt */
+.form-group label,
+.map-section-label {
   color: #e6cfa3;
   font-size: 0.9rem;
   font-weight: 600;
+  margin: 0;
 }
 
 /* Inputs, Selects & Textarea */
@@ -335,6 +343,21 @@
 .form-group textarea {
   resize: vertical;
   min-height: 110px;
+}
+
+/* Map Container */
+.map-box {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(230, 207, 163, 0.45);
+  background-color: #102035;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.map-box .leaflet-container {
+  width: 100%;
+  height: 290px;
+  z-index: 1;
 }
 
 /* Action Buttons Row */
@@ -394,6 +417,10 @@
     grid-template-columns: 1fr;
   }
 
+  .map-box .leaflet-container {
+    height: 230px;
+  }
+
   .form-actions {
     flex-direction: column-reverse;
   }
@@ -403,5 +430,3 @@
     width: 100%;
   }
 }
-
-

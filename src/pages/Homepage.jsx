@@ -6,8 +6,6 @@ import "./Homepage.css";
 import fallbackGuestImg from "../assets/updatedProfileIamge.jpg";
 import fallbackeventImg from "../assets/eventImage.jpg";
 
-
-
 const FALLBACK_EVENT_IMG = fallbackeventImg;
 const FALLBACK_GUEST_IMG = fallbackGuestImg;
 
@@ -33,19 +31,34 @@ function Homepage({ searchQuery = "" }) {
   const [events, setEvents] = useState([]);
 
   async function loadEvents() {
-    const response = await getAllEvents();
-    setEvents(response || []);
-    setGuests(response.guests ||[])
+    try {
+      const response = await getAllEvents();
+      const eventList = Array.isArray(response)
+        ? response
+        : response?.events || [];
+      setEvents(eventList);
+    } catch (error) {
+      console.error("Failed to load events:", error);
+      setEvents([]);
+    }
   }
 
   async function loadGuests() {
-    const response = await getAllGuests();
-    setGuests(response || []);
+    try {
+      const response = await getAllGuests();
+      const guestList = Array.isArray(response)
+        ? response
+        : response?.guests || [];
+      setGuests(guestList);
+    } catch (error) {
+      console.error("Failed to load guests:", error);
+      setGuests([]);
+    }
   }
 
   useEffect(() => {
-    //loadGuests();
     loadEvents();
+    loadGuests();
   }, []);
 
   const filteredEvents = events.filter((oneEvent) => {
@@ -135,7 +148,6 @@ function Homepage({ searchQuery = "" }) {
                   </div>
                   <div className="guest-body">
                     <h3 className="guest-name">{oneGuest.fullName}</h3>
-                    
                   </div>
                 </article>
               ))}
