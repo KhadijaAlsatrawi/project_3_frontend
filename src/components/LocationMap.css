@@ -1,0 +1,39 @@
+
+.location-map-leaflet {
+    width: 100%;
+    height: 350px;
+    border-radius: 16px;
+    overflow: hidden;
+    background-color: #0c1f36;
+    border: 1px solid rgba(232, 207, 166, 0.45);
+}
+
+/* Gold location marker */
+
+.gold-map-marker {
+    background: transparent;
+    border: none;
+}
+
+.gold-map-marker svg {
+    display: block;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55));
+}
+
+/* Hide map zoom controls if desired */
+
+.leaflet-control-zoom {
+    display: none;
+}
+
+/* Map attribution */
+
+.leaflet-control-attribution {
+    background: rgba(9, 23, 41, 0.8) !important;
+    color: #c6ad7d !important;
+    font-size: 8px;
+}
+
+.leaflet-control-attribution a {
+    color: #e8cfa6 !important;
+}

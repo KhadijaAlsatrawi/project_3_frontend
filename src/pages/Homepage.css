@@ -415,8 +415,8 @@ body {
   position: relative;
   width: 100%;
   max-width: 680px;
-  max-height: 90vh;
-  overflow-y: auto;
+  max-height: none;
+  overflow: visible;
   background-color: var(--bg-navy);
   color: var(--ink-light);
   border: 1.5px solid var(--header-champagne);
