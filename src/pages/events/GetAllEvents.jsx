@@ -107,7 +107,6 @@ function GetAllEvents({
     try {
       const invite = await createInvite(eventId);
       setSelectedEvent(null);
-      navigate(`/invites/${invite._id}`);
     } catch (registerError) {
       console.error("Failed to register for event:", registerError);
       toast.error(

@@ -68,7 +68,6 @@ function App() {
         <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/guests/create" element={<CreatorProtectedRoute><CreateOneGuest/></CreatorProtectedRoute>}></Route>
         <Route path="/guests" element={<CreatorProtectedRoute><GetAllGuests/></CreatorProtectedRoute>}></Route>
-        <Route path="/guests/:guestId" element={<CreatorProtectedRoute><GetOneGuest/></CreatorProtectedRoute>}></Route>
         <Route path="/guests/:guestId/edit" element={<CreatorProtectedRoute><UpdateGuest/></CreatorProtectedRoute>}></Route>
 
         <Route path="/events/create" element={<CreatorProtectedRoute><CreateEvent/></CreatorProtectedRoute>}></Route>
@@ -94,8 +93,6 @@ function App() {
             </CreatorProtectedRoute>
           }
         ></Route>
-        <Route path="/events/:eventId" element={<GetOneEvent/>}></Route>
-        <Route path="/invites/:inviteId" element={<ProtectedRoute><GetOneInvite/></ProtectedRoute>}></Route>
         <Route path="/invites/my-invites" element={<ProtectedRoute><GetMyInvites/></ProtectedRoute>}></Route>
         <Route path="/events/:eventId/edit" element={<CreatorProtectedRoute><UpdateOneEvent/></CreatorProtectedRoute>}></Route>
 
