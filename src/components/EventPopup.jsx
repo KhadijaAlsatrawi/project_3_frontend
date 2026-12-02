@@ -5,6 +5,7 @@ import LocationMap from "./LocationMap";
 import "./EventPopup.css";
 import { getAllGuests } from "../services/guestService";
 import { addGuest, removeGuest, getOneEvent } from "../services/eventService";
+import { findMyInvite, deleteOneInvite } from "../services/inviteService";
 
 // Format event date
 function formatEventDate(dateValue) {
@@ -48,10 +49,18 @@ export function EventPopup({
   const [guests, setGuests] = useState([]);
   const [eventGuests, setEventGuests] = useState([]);
   const [selectedGuest, setSelectedGuest] = useState("");
+  const [attendees, setAttendees] = useState(() =>
+    Array.isArray(event?.attendees) ? event.attendees : []
+  );
 
   const eventId = event?._id || event?.id;
   const currentUserId = getUserId(currentUser);
   const creatorId = getUserId(event?.creator);
+
+  // Keep local attendees synced when the event prop updates
+  useEffect(() => {
+    setAttendees(Array.isArray(event?.attendees) ? event.attendees : []);
+  }, [event]);
 
   const isCreator =
     Boolean(currentUserId) &&
@@ -73,6 +82,9 @@ export function EventPopup({
         const response = await getOneEvent(eventId);
         if (isActive) {
           setEventGuests(response.guests || []);
+          if (Array.isArray(response.attendees)) {
+            setAttendees(response.attendees);
+          }
         }
       } catch (err) {
         console.log(err);
@@ -126,19 +138,15 @@ export function EventPopup({
 
   if (!event) return null;
 
-  const attendeesList = Array.isArray(event.attendees)
-    ? event.attendees
-    : [];
-
   const attendeesCount = Array.isArray(event.attendees)
-    ? event.attendees.length
+    ? attendees.length
     : Number(event.attendeesCount ?? 0);
 
   const guestsCount = eventGuests.length;
 
   const isRegistered =
     Boolean(currentUserId) &&
-    attendeesList.some(
+    attendees.some(
       (attendee) => String(getUserId(attendee)) === String(currentUserId)
     );
 
@@ -164,10 +172,50 @@ export function EventPopup({
     }
   }
 
-  async function handleRegister() {
+  async function handleRegistrationToggle() {
+    if (isRegistering) return;
+
     setIsRegistering(true);
     try {
-      await onRegister?.(eventId);
+      if (isRegistered) {
+        const invite = await findMyInvite(eventId);
+        const inviteId =
+          invite?._id ||
+          invite?.id ||
+          invite?.invite?._id ||
+          invite?.invite?.id ||
+          invite?.data?._id ||
+          invite?.data?.id;
+
+        if (!inviteId) {
+          throw new Error("Invite ID not found for this event.");
+        }
+
+        await deleteOneInvite(inviteId);
+
+        setAttendees((prev) =>
+          prev.filter(
+            (attendee) => String(getUserId(attendee)) !== String(currentUserId)
+          )
+        );
+
+        toast.success("Unregistered from event");
+      } else {
+        await onRegister?.(eventId);
+        setAttendees((prev) =>
+          prev.some(
+            (attendee) => String(getUserId(attendee)) === String(currentUserId)
+          )
+            ? prev
+            : [...prev, currentUserId]
+        );
+      }
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message ||
+          err.message ||
+          "Failed to update registration"
+      );
     } finally {
       setIsRegistering(false);
     }
@@ -409,11 +457,13 @@ export function EventPopup({
               <button
                 type="button"
                 className="btn-register"
-                onClick={handleRegister}
-                disabled={isRegistering || isRegistered || isFull}
+                onClick={handleRegistrationToggle}
+                disabled={isRegistering || (!isRegistered && isFull)}
               >
                 {isRegistered
-                  ? "Registered"
+                  ? isRegistering
+                    ? "Unregistering…"
+                    : "Unregister"
                   : isFull
                     ? "Event Full"
                     : isRegistering
