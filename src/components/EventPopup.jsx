@@ -3,6 +3,11 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import LocationMap from "./LocationMap";
 import "./EventPopup.css";
+import { getAllGuests } from "../services/guestService";
+import { addGuest, removeGuest, getOneEvent } from "../services/eventService";
+import { toast } from "react-toastify";
+import api from "../services/api";
+
 
 import { getAllGuests } from "../services/guestService";
 import {
@@ -52,6 +57,9 @@ export function EventPopup({
 }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isRegistering, setIsRegistering] = useState(false);
+  const [guests, setGuests] = useState([]);
+  const [eventGuests, setEventGuests] = useState([]);
+  const [selectedGuest, setSelectedGuest] = useState("");
 
   const [guests, setGuests] = useState([]);
   const [eventGuests, setEventGuests] = useState([]);
@@ -99,11 +107,15 @@ export function EventPopup({
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", handleKeyDown);
 
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [event, onClose]);
+    if (
+      currentUser &&
+      currentUser.role === "creator" &&
+      String(getUserId(currentUser)) === String(getUserId(event.creator))
+    ) {
+      loadGuests();
+    }
+  }
+}, [event, currentUser]);
 
   if (!event) return null;
 
