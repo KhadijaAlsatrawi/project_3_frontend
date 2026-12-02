@@ -64,10 +64,12 @@ function GetAllGuests() {
               {guests.map((oneGuest) => (
                 <article key={oneGuest._id} className="guest-card">
                   <div className="guest-portrait">
-                    <img
-                      src={oneGuest.profileImage || fallbackGuestImg}
-                      alt={oneGuest.fullName}
-                    />
+                    {oneGuest.profileImage ? (
+                        <img
+                            src={`${api.defaults.baseURL}${oneGuest.profileImage}`}
+                            alt={oneGuest.fullName}
+                            width="100"
+                        />):null}
                   </div>
 
                   <div className="guest-body">
