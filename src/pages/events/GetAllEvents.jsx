@@ -5,8 +5,8 @@ import Spinner from "../../components/Spinner";
 import fallbackEventImg from "../../assets/eventImage.jpg";
 import "../events/eventPages.css";
 import api from "../../services/api";
+import { useAuth } from "../../context/AuthContext";
 
-const FALLBACK_EVENT_IMG = fallbackEventImg;
 
 function formatEventDate(dateString) {
   if (!dateString) return null;
@@ -33,6 +33,7 @@ function GetAllEvents({
   const [events, setEvents] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth()
 
   async function loadEvents() {
     try {
@@ -93,9 +94,11 @@ function GetAllEvents({
       <main className="main-content">
         <header className="events-page-header">
           <h1 className="events-page-title">All Events</h1>
-          <Link to="/events/create" className="btn-add-event">
-            + Add New Event
-          </Link>
+            {user && user.role === "creator" ? (
+                <Link to="/events/create" className="btn-add-event">
+                    + Add New Event
+                </Link>
+            ) : null}
         </header>
 
         <section className="section" aria-labelledby="all-events-heading">

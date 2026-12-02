@@ -3,7 +3,6 @@ import { getMyInvites } from "../../services/inviteService";
 import { Link } from "react-router";
 import Spinner from "../../components/Spinner";
 
-const FALLBACK_EVENT_IMG = fallbackEventImg;
 
 function GetMyInvites({ searchQuery = "" }) {
   const [invites, setInvites] = useState([]);
@@ -69,10 +68,6 @@ function GetMyInvites({ searchQuery = "" }) {
                       className="card-link-wrapper"
                     >
                       <div className="event-media">
-                        <img
-                          src={oneInvite.image || FALLBACK_EVENT_IMG}
-                          alt={oneInvite.name}
-                        />
                         {formattedDate && (
                           <div className="date-badge">
                             <span className="date-day">{formattedDate.day}</span>

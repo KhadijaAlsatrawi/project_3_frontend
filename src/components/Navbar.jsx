@@ -65,8 +65,8 @@ function Navbar({
         <Link to="/events" className="nav-pill">
           Available Events
         </Link>
-        <Link to="/events/my-events" className="nav-pill nav-pill--primary">
-          My Events
+        <Link to="/invites/my-invites" className="nav-pill nav-pill--primary">
+          My Invites
         </Link>
       </>
     );
