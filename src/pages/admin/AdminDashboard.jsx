@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { getDashboardStats } from "../../services/adminService";
 import { Link } from "react-router";
 import CreatorRequests from "./CreatorRequests";
-import ExcelJS from "exceljs"
+import ExcelJS from "exceljs";
 import "./AdminDashboard.css";
 
 function AdminDashboard() {
@@ -24,56 +24,67 @@ function AdminDashboard() {
 
   async function handleExport() {
     if (!stats) {
-        return
+      return;
     }
 
-    const workbook = new ExcelJS.Workbook()
+    const workbook = new ExcelJS.Workbook();
 
-    const worksheet = workbook.addWorksheet("Dashboard Statistics")
+    const worksheet = workbook.addWorksheet("Dashboard Statistics");
 
     worksheet.columns = [
-        { header: "Statistic", key: "statistic", width: 30 },
-        { header: "Total", key: "total", width: 15 }
-    ]
+      { header: "Statistic", key: "statistic", width: 30 },
+      { header: "Total", key: "total", width: 15 },
+    ];
 
     worksheet.addRows([
-        ["Total Users", stats.totalUsers],
-        ["Total Events", stats.totalEvents],
-        ["Total Guests", stats.totalGuests],
-        ["Total Invitations", stats.totalInvites],
-        ["Upcoming Events", stats.upcomingEvents],
-        ["Past Events", stats.pastEvents],
-        ["Total Types", stats.totalTypes],
-        ["Total Categories", stats.totalCategories],
-        ["Total Creators", stats.totalCreators],
-        ["Pending Creator Requests", stats.pendingRequests]
-    ])
+      ["Total Users", stats.totalUsers],
+      ["Total Events", stats.totalEvents],
+      ["Total Guests", stats.totalGuests],
+      ["Total Invitations", stats.totalInvites],
+      ["Upcoming Events", stats.upcomingEvents],
+      ["Past Events", stats.pastEvents],
+      ["Total Types", stats.totalTypes],
+      ["Total Categories", stats.totalCategories],
+      ["Total Creators", stats.totalCreators],
+      ["Pending Creator Requests", stats.pendingRequests],
+    ]);
 
-    worksheet.getRow(1).font = { bold: true }
+    worksheet.getRow(1).font = { bold: true };
 
-    const buffer = await workbook.xlsx.writeBuffer()
+    const buffer = await workbook.xlsx.writeBuffer();
 
     const blob = new Blob([buffer], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    })
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
 
-    const url = URL.createObjectURL(blob)
+    const url = URL.createObjectURL(blob);
 
-    const link = document.createElement("a")
-    link.href = url
-    link.download = "Gatherly_Admin_Report.xlsx"
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "Gatherly_Admin_Report.xlsx";
 
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
 
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
   return (
     <div id="admin-dashboard" className="dashboard-container">
-      <h1 className="dashboard-title">Admin Dashboard</h1>
-      <button onClick={handleExport} disabled={!stats}>Export to Excel</button>
+      <div className="dashboard-header">
+        <h1 className="dashboard-title">Admin Dashboard</h1>
+        <button
+          type="button"
+          id="export-excel-btn"
+          className="btn-export"
+          onClick={handleExport}
+          disabled={!stats}
+        >
+          Export to Excel
+        </button>
+      </div>
+
       {error ? <p className="dashboard-error">{error}</p> : null}
 
       {stats ? (
