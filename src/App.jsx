@@ -7,7 +7,10 @@ import SignupPage from "./pages/auth/SignupPage";
 import Homepage from "./pages/Homepage";
 import SignInPage from "./pages/auth/SigninPage";
 import Dashboard from "./pages/Dashboard";
+
 import ProtectedRoute from "./components/ProtectedRoute";
+import AdminProtectedRoute from "./components/AdminProtectedRoute";
+import CreatorProtectedRoute from "./components/CreatorProtectedRoute";
 
 import CreateOneGuest from "./pages/guest/CreateOneGuest";
 import GetAllGuests from "./pages/guest/GetAllGuests";
@@ -64,12 +67,12 @@ function App() {
         <Route path="/sign-up" element={<SignupPage />} />
         <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-        <Route path="/guests/create" element={<ProtectedRoute><CreateOneGuest/></ProtectedRoute>}></Route>
-        <Route path="/guests" element={<ProtectedRoute><GetAllGuests/></ProtectedRoute>}></Route>
-        <Route path="/guests/:guestId" element={<ProtectedRoute><GetOneGuest/></ProtectedRoute>}></Route>
-        <Route path="/guests/:guestId/edit" element={<ProtectedRoute><UpdateGuest/></ProtectedRoute>}></Route>
+        <Route path="/guests/create" element={<CreatorProtectedRoute><CreateOneGuest/></CreatorProtectedRoute>}></Route>
+        <Route path="/guests" element={<CreatorProtectedRoute><GetAllGuests/></CreatorProtectedRoute>}></Route>
+        <Route path="/guests/:guestId" element={<CreatorProtectedRoute><GetOneGuest/></CreatorProtectedRoute>}></Route>
+        <Route path="/guests/:guestId/edit" element={<CreatorProtectedRoute><UpdateGuest/></CreatorProtectedRoute>}></Route>
 
-        <Route path="/events/create" element={<ProtectedRoute><CreateEvent/></ProtectedRoute>}></Route>
+        <Route path="/events/create" element={<CreatorProtectedRoute><CreateEvent/></CreatorProtectedRoute>}></Route>
         <Route
           path="/events"
           element={
@@ -83,20 +86,20 @@ function App() {
         <Route
           path="/events/my-events"
           element={
-            <ProtectedRoute>
+            <CreatorProtectedRoute>
               <GetAllMyEvents
                 searchQuery={searchQuery}
                 selectedType={selectedType}
                 selectedCategory={selectedCategory}
               />
-            </ProtectedRoute>
+            </CreatorProtectedRoute>
           }
         ></Route>
         <Route path="/events/:eventId" element={<GetOneEvent/>}></Route>
         <Route path="/invites/:inviteId" element={<ProtectedRoute><GetOneInvite/></ProtectedRoute>}></Route>
-        <Route path="/events/:eventId/edit" element={<ProtectedRoute><UpdateOneEvent/></ProtectedRoute>}></Route>
+        <Route path="/events/:eventId/edit" element={<CreatorProtectedRoute><UpdateOneEvent/></CreatorProtectedRoute>}></Route>
 
-        <Route path="/admin" element={<ProtectedRoute><AdminDashboard/></ProtectedRoute>}></Route>
+        <Route path="/admin" element={<AdminProtectedRoute><AdminDashboard/></AdminProtectedRoute>}></Route>
       </Routes>
 
       <ToastContainer />
