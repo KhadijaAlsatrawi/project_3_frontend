@@ -250,3 +250,35 @@
     grid-template-columns: 1fr;
   }
 }
+
+.event-actions--single {
+  grid-template-columns: 1fr;
+}
+
+.btn-register {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background-color: var(--badge-gold, #caa86a);
+  border: 1px solid var(--badge-gold-dark, #b38e4d);
+  color: var(--ink-dark, #161b22);
+  font-family: var(--font-sans, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-register:hover:not(:disabled) {
+  background-color: var(--header-champagne, #e8cfa6);
+}
+
+.btn-register:disabled {
+  background-color: rgba(232, 207, 166, 0.15);
+  border-color: rgba(232, 207, 166, 0.45);
+  color: var(--header-champagne, #e8cfa6);
+  cursor: default;
+}

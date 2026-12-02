@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router";
 import { deleteOneEvent, getAllMyEvents } from "../../services/eventService";
+import { useAuth } from "../../context/AuthContext";
 import Spinner from "../../components/Spinner";
 import fallbackEventImg from "../../assets/eventImage.jpg";
 import "../events/eventPages.css";
@@ -33,6 +34,7 @@ function GetAllMyEvents({
   selectedCategory = "all"
  }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [events, setEvents] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [error, setError] = useState(null);
@@ -128,6 +130,8 @@ function GetAllMyEvents({
     );
   }
 
+  
+
   return (
     <div className="page-wrapper">
       <main className="main-content">
@@ -206,7 +210,7 @@ function GetAllMyEvents({
       </main>
       <EventPopup
         event={popupEvent}
-        canManage
+        currentUser={user}
         onClose={() => setSelectedEvent(null)}
         onEdit={handleEditEvent}
         onDelete={handleDeleteEvent}
