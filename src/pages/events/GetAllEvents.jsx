@@ -8,6 +8,7 @@ import "../events/eventPages.css";
 import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 
+const FALLBACK_EVENT_IMG = fallbackEventImg;
 
 function formatEventDate(dateString) {
   if (!dateString) return null;
