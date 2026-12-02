@@ -1,66 +1,103 @@
 import { useEffect, useState } from "react";
-import { getCreatorRequests, acceptCreatorRequest, rejectCreatorRequest } from "../../services/creatorRequestService";
+import {
+  getCreatorRequests,
+  acceptCreatorRequest,
+  rejectCreatorRequest,
+} from "../../services/creatorRequestService";
 
 function CreatorRequests() {
-    const [requests, setRequests] = useState([])
-    const [error, setError] = useState("")
+  const [requests, setRequests] = useState([]);
+  const [error, setError] = useState("");
 
-    async function loadRequests(){
-        try{
-            const response = await getCreatorRequests()
-            setRequests(response)
-        } catch(err){
-            setError("Failed to load requests")
-        }
+  async function loadRequests() {
+    try {
+      const response = await getCreatorRequests();
+      setRequests(response);
+    } catch (err) {
+      setError("Failed to load requests");
     }
+  }
 
-    useEffect(()=>{
-        loadRequests()
-    },[])
+  useEffect(() => {
+    loadRequests();
+  }, []);
 
-    async function handleAccept(userId){
-        try{
-            await acceptCreatorRequest(userId)
-            loadRequests()
-        } catch(err){
-            setError("Failed to accept request")
-        }
+  async function handleAccept(userId) {
+    try {
+      await acceptCreatorRequest(userId);
+      loadRequests();
+    } catch (err) {
+      setError("Failed to accept request");
     }
+  }
 
-    async function handleReject(userId){
-        try{
-            await rejectCreatorRequest(userId)
-            loadRequests()
-        } catch(err){
-            setError("Failed to reject request")
-        }
+  async function handleReject(userId) {
+    try {
+      await rejectCreatorRequest(userId);
+      loadRequests();
+    } catch (err) {
+      setError("Failed to reject request");
     }
-    
+  }
+
   return (
-    <div>
-      <h2>Creator Requests ({requests.length})</h2>
-      {error ? <p>{error}</p> : null}
+    <div id="creator-requests-section" className="creator-requests-wrapper">
+      <div className="requests-header">
+        <h2 className="requests-title">Creator Requests</h2>
+        <span className="requests-badge">{requests.length}</span>
+      </div>
+
+      {error ? <p className="requests-error">{error}</p> : null}
 
       {requests.length > 0 ? (
-        <div>
-            {requests.map(oneRequest => (
-                <div key={oneRequest._id}>
-                    <h3>{oneRequest.fullName}</h3>
-                    <p>Email: {oneRequest.email}</p>
-                    <p>Status: {oneRequest.creatorRequest}</p>
-                    <button onClick={()=>{
-                        handleAccept(oneRequest._id)
-                    }}>Accept</button>
-
-                    <button onClick={()=>{
-                        handleReject(oneRequest._id)
-                    }}>Reject</button>
+        <div id="creator-requests-list" className="requests-grid">
+          {requests.map((oneRequest) => (
+            <div
+              key={oneRequest._id}
+              id={`creator-request-${oneRequest._id}`}
+              className="request-card"
+            >
+              <div className="request-user">
+                <div className="request-avatar request-avatar-fallback">
+                  {oneRequest.fullName?.charAt(0)?.toUpperCase() || "?"}
                 </div>
-            ))}
+
+                <div className="request-details">
+                  <h4>{oneRequest.fullName}</h4>
+                  <p>{oneRequest.email}</p>
+                  <p className="request-status">
+                    Status: {oneRequest.creatorRequest}
+                  </p>
+                </div>
+              </div>
+
+              <div className="request-actions">
+                <button
+                  type="button"
+                  id={`accept-btn-${oneRequest._id}`}
+                  className="btn-approve"
+                  onClick={() => handleAccept(oneRequest._id)}
+                >
+                  Accept
+                </button>
+
+                <button
+                  type="button"
+                  id={`reject-btn-${oneRequest._id}`}
+                  className="btn-decline"
+                  onClick={() => handleReject(oneRequest._id)}
+                >
+                  Reject
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
-      ):(<p>No Pending Requests</p>)}
+      ) : (
+        <p className="requests-empty">No Pending Requests</p>
+      )}
     </div>
-  )
+  );
 }
 
-export default CreatorRequests
+export default CreatorRequests;
