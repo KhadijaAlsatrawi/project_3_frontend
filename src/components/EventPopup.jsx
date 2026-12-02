@@ -1,22 +1,10 @@
-
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { toast } from "react-toastify";
 import LocationMap from "./LocationMap";
 import "./EventPopup.css";
 import { getAllGuests } from "../services/guestService";
 import { addGuest, removeGuest, getOneEvent } from "../services/eventService";
-import { toast } from "react-toastify";
-import api from "../services/api";
-
-
-import { getAllGuests } from "../services/guestService";
-import {
-  addGuest,
-  removeGuest,
-  getOneEvent,
-} from "../services/eventService";
-
-import { toast } from "react-toastify";
 
 // Format event date
 function formatEventDate(dateValue) {
@@ -61,20 +49,45 @@ export function EventPopup({
   const [eventGuests, setEventGuests] = useState([]);
   const [selectedGuest, setSelectedGuest] = useState("");
 
-  const [guests, setGuests] = useState([]);
-  const [eventGuests, setEventGuests] = useState([]);
-  const [selectedGuest, setSelectedGuest] = useState("");
+  const eventId = event?._id || event?.id;
+  const currentUserId = getUserId(currentUser);
+  const creatorId = getUserId(event?.creator);
+
+  const isCreator =
+    Boolean(currentUserId) &&
+    Boolean(creatorId) &&
+    String(currentUserId) === String(creatorId);
+
+  const canManage = isCreator || currentUser?.role === "admin";
+  const canManageGuests = isCreator && currentUser?.role === "creator";
 
   // Load event guests and available guests
   useEffect(() => {
-    if (!event) return;
+    if (!eventId) return;
 
+    let isActive = true;
     setSelectedGuest("");
 
     async function loadEventGuests() {
       try {
-        const response = await getOneEvent(event._id || event.id);
-        setEventGuests(response.guests || []);
+        const response = await getOneEvent(eventId);
+        if (isActive) {
+          setEventGuests(response.guests || []);
+        }
+      } catch (err) {
+        console.log(err);
+      }
+    }
+
+    async function loadAvailableGuests() {
+      try {
+        const response = await getAllGuests();
+        const list = Array.isArray(response)
+          ? response
+          : response?.guests || response?.data || [];
+        if (isActive) {
+          setGuests(list);
+        }
       } catch (err) {
         console.log(err);
       }
@@ -82,15 +95,14 @@ export function EventPopup({
 
     loadEventGuests();
 
-    if (
-      currentUser &&
-      currentUser.role === "creator" &&
-      String(getUserId(currentUser)) ===
-        String(getUserId(event.creator))
-    ) {
-      loadGuests();
+    if (canManageGuests) {
+      loadAvailableGuests();
     }
-  }, [event, currentUser]);
+
+    return () => {
+      isActive = false;
+    };
+  }, [eventId, canManageGuests]);
 
   // Close popup with Escape and prevent background scrolling
   useEffect(() => {
@@ -98,47 +110,22 @@ export function EventPopup({
 
     function handleKeyDown(keyboardEvent) {
       if (keyboardEvent.key === "Escape") {
-        onClose();
+        onClose?.();
       }
     }
 
     const previousOverflow = document.body.style.overflow;
-
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", handleKeyDown);
 
-    if (
-      currentUser &&
-      currentUser.role === "creator" &&
-      String(getUserId(currentUser)) === String(getUserId(event.creator))
-    ) {
-      loadGuests();
-    }
-  }
-}, [event, currentUser]);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [event, onClose]);
 
   if (!event) return null;
 
-  const eventId = event._id || event.id;
-
-  const currentUserId = getUserId(currentUser);
-  const creatorId = getUserId(event.creator);
-
-  // Check creator permissions
-  const isCreator =
-    Boolean(currentUserId) &&
-    Boolean(creatorId) &&
-    String(currentUserId) === String(creatorId);
-
-  const canManage =
-    isCreator || currentUser?.role === "admin";
-
-  const canManageGuests =
-    isCreator &&
-    currentUser &&
-    currentUser.role === "creator";
-
-  // Attendees information
   const attendeesList = Array.isArray(event.attendees)
     ? event.attendees
     : [];
@@ -149,48 +136,27 @@ export function EventPopup({
 
   const guestsCount = eventGuests.length;
 
-  // Check registration
   const isRegistered =
     Boolean(currentUserId) &&
     attendeesList.some(
-      (attendee) =>
-        String(getUserId(attendee)) === String(currentUserId)
+      (attendee) => String(getUserId(attendee)) === String(currentUserId)
     );
 
-  // Check event capacity
   const isFull =
     typeof event.numberOfAttendees === "number" &&
     attendeesCount >= event.numberOfAttendees;
 
-  // Event information
-  const formattedDate = formatEventDate(
-    event.date ?? event.dateTime
-  );
-
-  const categoryName =
-    event.category?.name ||
-    event.category ||
-    "Uncategorized";
-
+  const formattedDate = formatEventDate(event.date ?? event.dateTime);
+  const categoryName = event.category?.name || event.category || "Uncategorized";
   const typeName = event.type?.name || event.type;
+  const showMap = hasValidCoordinates(event.latitude, event.longitude);
 
-  const showMap = hasValidCoordinates(
-    event.latitude,
-    event.longitude
-  );
-
-  // Delete event
   async function handleDelete() {
-    if (
-      !window.confirm(
-        `Delete "${event.name}"? This cannot be undone.`
-      )
-    ) {
+    if (!window.confirm(`Delete "${event.name}"? This cannot be undone.`)) {
       return;
     }
 
     setIsDeleting(true);
-
     try {
       await onDelete?.(eventId);
     } finally {
@@ -198,10 +164,8 @@ export function EventPopup({
     }
   }
 
-  // Register for event
   async function handleRegister() {
     setIsRegistering(true);
-
     try {
       await onRegister?.(eventId);
     } finally {
@@ -209,56 +173,28 @@ export function EventPopup({
     }
   }
 
-  // Load available guests
-  async function loadGuests() {
-    try {
-      const response = await getAllGuests();
-      setGuests(response);
-    } catch (err) {
-      console.log(err);
-    }
-  }
-
-  // Add guest
   async function handleAddGuest() {
+    if (!selectedGuest) return;
+
     try {
-      if (!selectedGuest) return;
-
-      await addGuest(eventId, {
-        guestId: selectedGuest,
-      });
-
+      await addGuest(eventId, { guestId: selectedGuest });
       const response = await getOneEvent(eventId);
-
       setEventGuests(response.guests || []);
       setSelectedGuest("");
-
       toast.success("Guest added successfully");
     } catch (err) {
-      if (err.response && err.response.data) {
-        toast.error(err.response.data.message);
-      } else {
-        toast.error("Failed to add guest");
-      }
+      toast.error(err.response?.data?.message || "Failed to add guest");
     }
   }
 
-  // Remove guest
   async function handleRemoveGuest(guestId) {
     try {
       await removeGuest(eventId, guestId);
-
       const response = await getOneEvent(eventId);
-
       setEventGuests(response.guests || []);
-
       toast.success("Guest removed successfully");
     } catch (err) {
-      if (err.response && err.response.data) {
-        toast.error(err.response.data.message);
-      } else {
-        toast.error("Failed to remove guest");
-      }
+      toast.error(err.response?.data?.message || "Failed to remove guest");
     }
   }
 
@@ -267,7 +203,7 @@ export function EventPopup({
       className="event-backdrop"
       onClick={(clickEvent) => {
         if (clickEvent.target === clickEvent.currentTarget) {
-          onClose();
+          onClose?.();
         }
       }}
     >
@@ -277,7 +213,6 @@ export function EventPopup({
         aria-modal="true"
         aria-labelledby="event-popup-title"
       >
-        {/* Close button */}
         <button
           type="button"
           className="event-close-btn"
@@ -287,7 +222,6 @@ export function EventPopup({
           &times;
         </button>
 
-        {/* Event information */}
         <div className="event-top">
           <img
             className="event-poster"
@@ -301,15 +235,8 @@ export function EventPopup({
             </h2>
 
             <div className="event-pills-row">
-              <span className="event-pill-category">
-                {categoryName}
-              </span>
-
-              {typeName && (
-                <span className="event-pill-status">
-                  {typeName}
-                </span>
-              )}
+              <span className="event-pill-category">{categoryName}</span>
+              {typeName && <span className="event-pill-status">{typeName}</span>}
             </div>
 
             <div className="event-meta-list">
@@ -333,12 +260,10 @@ export function EventPopup({
 
               {event.numberOfAttendees != null && (
                 <p>
-                  <strong>Attendee capacity:</strong>{" "}
-                  {event.numberOfAttendees}
+                  <strong>Attendee capacity:</strong> {event.numberOfAttendees}
                 </p>
               )}
 
-              {/* Attendees count */}
               <div className="event-meta-row">
                 <svg
                   className="event-meta-icon"
@@ -353,12 +278,10 @@ export function EventPopup({
                 </svg>
 
                 <p className="event-meta-text">
-                  <strong>Current attendees:</strong>{" "}
-                  {attendeesCount}
+                  <strong>Current attendees:</strong> {attendeesCount}
                 </p>
               </div>
 
-              {/* Guests count */}
               <div className="event-meta-row">
                 <svg
                   className="event-meta-icon"
@@ -380,12 +303,8 @@ export function EventPopup({
             </div>
           </div>
 
-          {/* Event location map */}
           {showMap && (
-            <div
-              className="event-map-box"
-              aria-label="Event location map"
-            >
+            <div className="event-map-box" aria-label="Event location map">
               <div className="event-map-frame">
                 <LocationMap
                   latitude={Number(event.latitude)}
@@ -398,34 +317,25 @@ export function EventPopup({
           )}
         </div>
 
-        {/* Event description */}
         <div className="event-description-box">
           <h3>About this event</h3>
-          <p>
-            {event.description || "No description provided."}
-          </p>
+          <p>{event.description || "No description provided."}</p>
         </div>
 
-        {/* Event guests */}
         <div className="event-description-box">
           <h3>Event Guests ({guestsCount})</h3>
 
           {eventGuests.length !== 0 ? (
             <div className="event-guests-list">
               {eventGuests.map((oneGuest) => (
-                <div
-                  key={oneGuest._id}
-                  className="event-guest"
-                >
+                <div key={oneGuest._id} className="event-guest">
                   <p>{oneGuest.fullName}</p>
 
                   {canManageGuests && (
                     <button
                       type="button"
                       className="btn-delete"
-                      onClick={() =>
-                        handleRemoveGuest(oneGuest._id)
-                      }
+                      onClick={() => handleRemoveGuest(oneGuest._id)}
                     >
                       Remove
                     </button>
@@ -437,19 +347,14 @@ export function EventPopup({
             <p>No guests added yet.</p>
           )}
 
-          {/* Add guest - Creator only */}
           {canManageGuests && (
             <div className="add-guest-section">
-              <label htmlFor="selectedGuest">
-                Select Guest:
-              </label>
+              <label htmlFor="selectedGuest">Select Guest:</label>
 
               <select
                 id="selectedGuest"
                 value={selectedGuest}
-                onChange={(e) =>
-                  setSelectedGuest(e.target.value)
-                }
+                onChange={(e) => setSelectedGuest(e.target.value)}
               >
                 <option value="">Select Guest</option>
 
@@ -457,15 +362,11 @@ export function EventPopup({
                   .filter(
                     (oneGuest) =>
                       !eventGuests.some(
-                        (eventGuest) =>
-                          eventGuest._id === oneGuest._id
+                        (eventGuest) => eventGuest._id === oneGuest._id
                       )
                   )
                   .map((oneGuest) => (
-                    <option
-                      key={oneGuest._id}
-                      value={oneGuest._id}
-                    >
+                    <option key={oneGuest._id} value={oneGuest._id}>
                       {oneGuest.fullName}
                     </option>
                   ))}
@@ -483,7 +384,6 @@ export function EventPopup({
           )}
         </div>
 
-        {/* Creator/Admin: Edit and Delete */}
         {canManage ? (
           <div className="event-actions">
             <button
@@ -504,16 +404,13 @@ export function EventPopup({
             </button>
           </div>
         ) : (
-          /* Normal logged-in user: Register */
           currentUserId && (
             <div className="event-actions event-actions--single">
               <button
                 type="button"
                 className="btn-register"
                 onClick={handleRegister}
-                disabled={
-                  isRegistering || isRegistered || isFull
-                }
+                disabled={isRegistering || isRegistered || isFull}
               >
                 {isRegistered
                   ? "Registered"
