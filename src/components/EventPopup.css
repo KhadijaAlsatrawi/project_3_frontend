@@ -1,0 +1,252 @@
+.event-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background-color: rgba(4, 11, 22, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+.event-popup-card {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background-color: var(--bg-navy, #0c1f36);
+  color: var(--ink-light, #f4efe6);
+  border: 1.5px solid rgba(232, 207, 166, 0.72);
+  border-radius: 26px;
+  padding: 34px;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.55);
+  font-family: var(--font-sans, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif);
+}
+
+.event-close-btn {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 207, 166, 0.55);
+  background-color: var(--bg-navy-dark, #091729);
+  color: var(--header-champagne, #e8cfa6);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.event-close-btn:hover {
+  background-color: var(--header-champagne, #e8cfa6);
+  color: var(--bg-navy, #0c1f36);
+}
+
+.event-top {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+  margin-bottom: 26px;
+}
+
+.event-poster {
+  width: 190px;
+  height: 235px;
+  object-fit: cover;
+  border-radius: 16px;
+  border: 1px solid rgba(232, 207, 166, 0.35);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  flex-shrink: 0;
+}
+
+.event-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 40px;
+  min-width: 0;
+}
+
+.event-title {
+  margin: 0;
+  font-family: var(--font-serif, "Cormorant Garamond", Georgia, serif);
+  font-size: clamp(2rem, 3.4vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--header-champagne, #e8cfa6);
+}
+
+.event-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.event-pill-category,
+.event-pill-status {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(232, 207, 166, 0.65);
+  background-color: rgba(9, 23, 41, 0.55);
+  color: var(--header-champagne, #e8cfa6);
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 5px 15px;
+  border-radius: 999px;
+}
+
+.event-meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.event-meta-list p {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--ink-light, #f4efe6);
+}
+
+.event-meta-list strong {
+  font-weight: 600;
+  color: var(--ink-light, #f4efe6);
+}
+
+.event-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.96rem;
+  color: var(--ink-light, #f4efe6);
+}
+
+.event-meta-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--header-champagne, #e8cfa6);
+  flex-shrink: 0;
+}
+
+.event-meta-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-sans, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--header-champagne, #e8cfa6);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.event-meta-link:hover {
+  color: #fff9ef;
+}
+
+.event-coords {
+  font-size: 0.84rem;
+  color: rgba(244, 239, 230, 0.72);
+}
+
+.event-description-box {
+  background-color: rgba(9, 23, 41, 0.55);
+  border: 1px solid rgba(232, 207, 166, 0.32);
+  border-radius: 18px;
+  padding: 20px 24px;
+}
+
+.event-description-box h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-serif, "Cormorant Garamond", Georgia, serif);
+  font-size: 1.45rem;
+  font-weight: 500;
+  color: var(--header-champagne, #e8cfa6);
+}
+
+.event-description-box p {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: var(--ink-light, #f4efe6);
+}
+
+.event-actions {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.btn-edit,
+.btn-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-family: var(--font-sans, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-edit {
+  background-color: var(--badge-gold, #caa86a);
+  border: 1px solid var(--badge-gold-dark, #b38e4d);
+  color: var(--ink-dark, #161b22);
+}
+
+.btn-edit:hover {
+  background-color: var(--header-champagne, #e8cfa6);
+}
+
+.btn-delete {
+  background-color: transparent;
+  border: 1px solid var(--header-champagne, #e8cfa6);
+  color: var(--header-champagne, #e8cfa6);
+}
+
+.btn-delete:hover:not(:disabled) {
+  background-color: rgba(232, 207, 166, 0.12);
+}
+
+.btn-delete:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .event-popup-card {
+    padding: 24px 18px;
+    border-radius: 20px;
+  }
+
+  .event-top {
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .event-poster {
+    width: 100%;
+    height: 190px;
+  }
+
+  .event-info {
+    padding-right: 0;
+  }
+
+  .event-actions {
+    grid-template-columns: 1fr;
+  }
+}

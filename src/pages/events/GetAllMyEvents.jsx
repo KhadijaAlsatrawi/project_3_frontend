@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import Spinner from "../../components/Spinner";
 import fallbackEventImg from "../../assets/eventImage.jpg";
 import "../events/eventPages.css";
+import { EventPopup } from "../../components/EventPopup";
 
 const FALLBACK_EVENT_IMG = fallbackEventImg;
 
@@ -154,6 +155,14 @@ function GetAllMyEvents({
           )}
         </section>
       </main>
+      <EventPopup
+        event={popupEvent}
+        canManage={canManage}
+        onClose={() => setSelectedEvent(null)}
+        onEdit={handleEditEvent}
+        onDelete={handleDeleteEvent}
+      />
+   
     </div>
   );
 }

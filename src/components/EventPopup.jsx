@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from "react"
+import "./EventPopup.css";
 
 function formatEventDate(dateValue) {
   if (!dateValue) return null;
@@ -12,7 +13,15 @@ function formatEventDate(dateValue) {
   }).format(date);
 }
 
-export function EventPopup({ event, canManage, onClose, onEdit, onDelete }) {
+export function EventPopup({
+  event,
+  canManage,
+  onClose,
+  onEdit,
+  onDelete,
+  onSelectAttendees,
+  onSelectGuests,
+}) {
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
@@ -38,6 +47,12 @@ export function EventPopup({ event, canManage, onClose, onEdit, onDelete }) {
   const formattedDate = formatEventDate(event.date ?? event.dateTime);
   const categoryName = event.category?.name || event.category || "Uncategorized";
   const typeName = event.type?.name || event.type;
+  const attendeesCount = Array.isArray(event.attendees)
+    ? event.attendees.length
+    : Number(event.attendeesCount ?? 0);
+  const guestsCount = Array.isArray(event.guests)
+    ? event.guests.length
+    : Number(event.guestsCount ?? 0);
 
   async function handleDelete() {
     if (!window.confirm(`Delete "${event.name}"? This cannot be undone.`)) {
@@ -109,9 +124,45 @@ export function EventPopup({ event, canManage, onClose, onEdit, onDelete }) {
                   <strong>Attendee capacity:</strong> {event.numberOfAttendees}
                 </p>
               )}
+
+              <div className="event-meta-row">
+                <svg
+                  className="event-meta-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                <p className="event-meta-text">
+                  <strong>Current attendees:</strong> {attendeesCount}
+                </p>
+              </div>
+
+              <div className="event-meta-row">
+                <svg
+                  className="event-meta-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="8.5" cy="7" r="4" />
+                  <path d="M20 8v6M23 11h-6" />
+                </svg>
+                <p className="event-meta-text">
+                  <strong>Guests:</strong> {guestsCount}
+                </p>
+              </div>
+
               {(event.latitude != null || event.longitude != null) && (
                 <p className="event-coords">
-                  <strong>Coordinates:</strong> {event.latitude ?? "—"},{" "}
+                  <strong>Coordinates:</strong> {event.latitude ?? "—"}{" "}
                   {event.longitude ?? "—"}
                 </p>
               )}
