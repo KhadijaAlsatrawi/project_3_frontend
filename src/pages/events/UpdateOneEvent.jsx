@@ -25,11 +25,32 @@ function UpdateOneEvent() {
     const [categories, setCategories] = useState([])
     const [error, setError] = useState(null)
     const [loading, setLoading] = useState(true)
+    const [eventImage, setEventImage] = useState(null)
+
 
     const navigate = useNavigate()
 
     function handleChange(event) {
         setFormData({ ...formData, [event.target.name]: event.target.value })
+    }
+
+    function handleImageChange(event) {
+        const selectedImage = event.target.files?.[0] || null
+        const allowedTypes = ["image/jpeg", "image/png"]
+
+        if (selectedImage && !allowedTypes.includes(selectedImage.type)) {
+            toast.error("Choose a PNG or JPEG image.")
+            event.target.value = ""
+            return
+        }
+
+        if (selectedImage && selectedImage.size > 5 * 1024 * 1024) {
+            toast.error("The image must be 5 MB or smaller.")
+            event.target.value = ""
+            return
+        }
+
+        setEventImage(selectedImage)
     }
 
     function handleLocationSelect(lat, lng) {
@@ -85,11 +106,38 @@ function UpdateOneEvent() {
         loadEvents()
     }, [])
 
-    async function handleSubmit(event) {
+async function handleSubmit(event) {
         event.preventDefault()
-        await updateOneEvent(eventId, formData)
-        toast.success("Event updated")
-        navigate('/events')
+
+        const eventData = new FormData()
+        eventData.append("name", formData.name)
+        eventData.append("date", formData.date)
+        eventData.append("time", formData.time)
+        eventData.append("location", formData.location)
+        eventData.append("description", formData.description || "")
+        eventData.append("numberOfAttendees", formData.numberOfAttendees)
+        eventData.append("type", formData.type?._id || formData.type)
+        eventData.append("category", formData.category?._id || formData.category)
+
+        if (formData.latitude != null) {
+            eventData.append("latitude", formData.latitude)
+        }
+        if (formData.longitude != null) {
+            eventData.append("longitude", formData.longitude)
+        }
+        if (eventImage) {
+            eventData.append("eventImage", eventImage)
+        }
+
+        try {
+            await updateOneEvent(eventId, eventData)
+            toast.success("Event updated")
+            navigate('/events')
+
+        } catch (err) {
+            console.error("Failed to update event:", err)
+            toast.error(err.response?.data?.message || "Failed to update event.")
+        }
     }
 
     if (loading) {
@@ -226,6 +274,52 @@ function UpdateOneEvent() {
                                     <option key={onecategory._id} value={onecategory._id}>{onecategory.name}</option>
                                 )}
                             </select>
+                        </div>
+                         {/* Event Image Upload */}
+                        <div className="form-group">
+                            <label>Event Image:</label>
+
+                            <div className="event-image-upload">
+
+                                <label
+                                    htmlFor="eventImage"
+                                    className="upload-area"
+                                >
+                                    <span className="upload-icon">
+                                        <i className="fa-regular fa-image"></i>
+                                    </span>
+
+                                    <span className="upload-title">
+                                        Upload Event Image
+                                    </span>
+
+                                    <span className="upload-description">
+                                        PNG or JPEG, up to 5 MB
+                                    </span>
+
+                                    <span className="upload-button">
+                                        Choose Image
+                                    </span>
+
+                                    <span className="upload-filename">
+                                        {eventImage
+                                            ? eventImage.name
+                                            : formData.eventImage
+                                                ? "Current image will be kept"
+                                                : "No image selected"}
+                                    </span>
+                                </label>
+
+                                <input
+                                    type="file"
+                                    id="eventImage"
+                                    name="eventImage"
+                                    accept="image/png, image/jpeg, image/jpg"
+                                    onChange={handleImageChange}
+                                    className="event-image-input"
+                                />
+
+                            </div>
                         </div>
 
                         <div className="form-actions">

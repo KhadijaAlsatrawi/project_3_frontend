@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
-import { getAllMyEvents } from "../../services/eventService";
-import { Link } from "react-router";
+import { useNavigate, Link } from "react-router";
+import { deleteOneEvent, getAllMyEvents } from "../../services/eventService";
 import Spinner from "../../components/Spinner";
 import fallbackEventImg from "../../assets/eventImage.jpg";
 import "../events/eventPages.css";
 import { EventPopup } from "../../components/EventPopup";
+import api from "../../services/api";
+import { toast } from "react-toastify";
 
 const FALLBACK_EVENT_IMG = fallbackEventImg;
 
@@ -30,7 +32,9 @@ function GetAllMyEvents({
   selectedType = "all",
   selectedCategory = "all"
  }) {
+  const navigate = useNavigate();
   const [events, setEvents] = useState([]);
+  const [selectedEvent, setSelectedEvent] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -67,6 +71,42 @@ function GetAllMyEvents({
 
     return searchMatch && typeMatch && categoryMatch;
   });
+
+  function resolveEventImage(eventItem) {
+    const image = eventItem?.image || eventItem?.eventImage;
+    if (!image) return FALLBACK_EVENT_IMG;
+    if (image.startsWith("http")) return image;
+    return `${api.defaults.baseURL}${image}`;
+  }
+
+  function handleEditEvent(eventItem) {
+    const id = eventItem._id || eventItem.id;
+    setSelectedEvent(null);
+    navigate(`/events/${id}/edit`);
+  }
+
+  async function handleDeleteEvent(eventId) {
+    try {
+      await deleteOneEvent(eventId);
+      setEvents((prev) =>
+        prev.filter((item) => (item._id || item.id) !== eventId)
+      );
+      setSelectedEvent(null);
+      toast.success("Event deleted.");
+    } catch (deleteError) {
+      console.error("Failed to delete event:", deleteError);
+      toast.error(
+        deleteError.response?.data?.message || "Failed to delete event."
+      );
+    }
+  }
+
+  const popupEvent = selectedEvent
+    ? {
+        ...selectedEvent,
+        imageUrl: resolveEventImage(selectedEvent),
+      }
+    : null;
 
   if (loading) {
     return (
@@ -117,14 +157,23 @@ function GetAllMyEvents({
                 ].filter(Boolean);
 
                 return (
-                  <article key={oneEvent._id} className="event-card">
-                    <Link
-                      to={`/events/${oneEvent._id}`}
-                      className="card-link-wrapper"
-                    >
+                  <article
+                    key={oneEvent._id}
+                    className="event-card"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedEvent(oneEvent)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedEvent(oneEvent);
+                      }
+                    }}
+                  >
+                    <div className="card-link-wrapper">
                       <div className="event-media">
                         <img
-                          src={oneEvent.image || FALLBACK_EVENT_IMG}
+                          src={resolveEventImage(oneEvent)}
                           alt={oneEvent.name}
                         />
                         {formattedDate && (
@@ -145,7 +194,7 @@ function GetAllMyEvents({
                           </p>
                         </div>
                       </div>
-                    </Link>
+                    </div>
                   </article>
                 );
               })}
@@ -157,7 +206,7 @@ function GetAllMyEvents({
       </main>
       <EventPopup
         event={popupEvent}
-        canManage={canManage}
+        canManage
         onClose={() => setSelectedEvent(null)}
         onEdit={handleEditEvent}
         onDelete={handleDeleteEvent}
