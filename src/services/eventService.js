@@ -47,7 +47,7 @@ async function addGuest(eventId, guestId){
 
 async function removeGuest(eventId, guestId){
     const response = await api.post(`/events/${eventId}/${guestId}`)
-
+    return response.data
 }
 
 export {

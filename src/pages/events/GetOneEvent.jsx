@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react"
-import { getOneEvent, addGuest, removeGuest } from "../../services/eventService"
+import { getOneEvent, addGuest, removeGuest, deleteOneEvent } from "../../services/eventService"
 import { createInvite, findMyInvite, deleteOneInvite } from "../../services/inviteService"
 import { getAllGuests } from "../../services/guestService"
 import { Link, useParams, useNavigate } from "react-router"
 import { useAuth } from "../../context/AuthContext"
 import Spinner from "../../components/Spinner"
 import LocationMap from "../../components/LocationMap"
+import { toast } from "react-toastify";
 
 function GetOneEvent() {
   const [event, setEvent] = useState(null)
@@ -65,6 +66,7 @@ function GetOneEvent() {
       setFormData({
         guestId: ""
       })
+      toast.success("Guest added")
       loadEvent()
     } catch (err) {
       setError(err.response.data.message)
@@ -73,12 +75,14 @@ function GetOneEvent() {
 
   async function handleRemoveGuest(guestId) {
     await removeGuest(eventId, guestId)
+    toast.success("Guest removed")
     loadEvent()
   }
 
   async function handleCreateInvite() {
     try {
       const response = await createInvite(eventId)
+      toast.success("Invite created")
       navigate(`/invites/${response._id}`)
     } catch (err) {
       console.log(err.response?.data)
@@ -98,8 +102,19 @@ function GetOneEvent() {
     try {
       const response = await findMyInvite(eventId)
       await deleteOneInvite(response._id)
+      toast.success("Invite deleted")
       loadEvent()
       loadGuests()
+    } catch (err) {
+      console.log(err.response?.data)
+    }
+  }
+
+  async function handledeleteEvent() {
+    try {
+      await deleteOneEvent(eventId)
+      toast.success("Event deleted")
+      navigate('/events/my-events')
     } catch (err) {
       console.log(err.response?.data)
     }
@@ -176,6 +191,8 @@ function GetOneEvent() {
                   </select>
                   <button>Add</button>
                 </form>
+                <Link to={`/events/${eventId}/edit`}>Update event</Link>
+                <button onClick={handledeleteEvent}>Delete Event</button>
               </div>
               : <div></div>
           : null}

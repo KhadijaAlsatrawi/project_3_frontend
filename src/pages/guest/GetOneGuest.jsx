@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { deleteGuest, getOneGuest } from "../../services/guestService";
 import { useAuth } from "../../context/AuthContext";
 import Spinner from "../../components/Spinner"
+import { toast } from "react-toastify";
 
 function GetOneGuest() {
   const [guest, setGuest] = useState(null)
@@ -31,6 +32,7 @@ function GetOneGuest() {
 
   async function handleDelete() {
     const response = await deleteGuest(guestId)
+    toast.success("Guest deleted")
     navigate('/guests')
   }
 

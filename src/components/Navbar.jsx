@@ -1,9 +1,76 @@
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useAuth } from "../context/AuthContext";
 import "./Navbar.css";
 
-function Navbar({ searchQuery = "", setSearchQuery }) {
+function formatOptionLabel(value) {
+  return value
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+function Navbar({
+  searchQuery = "",
+  setSearchQuery,
+  selectedType = "all",
+  setSelectedType,
+  typeOptions = [],
+  selectedCategory = "all",
+  setSelectedCategory,
+  categoryOptions = [],
+}) {
   const { logout, user } = useAuth();
+  const { pathname } = useLocation();
+
+  const showFilters = pathname === "/events" || pathname === "/events/my-events";
+
+  const renderRoleLinks = () => {
+    const role = user?.role?.toLowerCase();
+
+    if (role === "admin") {
+      return (
+        <>
+          <Link to="/events" className="nav-pill">
+            All Events
+          </Link>
+          <Link to="/admin" className="nav-pill nav-pill--primary">
+            Admin Dashboard
+          </Link>
+        </>
+      );
+    }
+
+    if (role === "creator") {
+      return (
+        <>
+          <Link to="/events/create" className="nav-pill">
+            Create Event
+          </Link>
+          <Link to="/events/my-events" className="nav-pill">
+            My Events
+          </Link>
+          <Link to="/guests/create" className="nav-pill">
+            Add Guest
+          </Link>
+          <Link to="/guests" className="nav-pill nav-pill--primary">
+            All Guests
+          </Link>
+        </>
+      );
+    }
+
+    return (
+      <>
+        <Link to="/events" className="nav-pill">
+          Available Events
+        </Link>
+        <Link to="/events/my-events" className="nav-pill nav-pill--primary">
+          My Events
+        </Link>
+      </>
+    );
+  };
 
   return (
     <header className="topbar">
@@ -31,27 +98,55 @@ function Navbar({ searchQuery = "", setSearchQuery }) {
         <span>gatherly</span>
       </Link>
 
-      <div className="search-box">
-        <input
-          type="text"
-          className="search-input"
-          placeholder="Search for experiences..."
-          aria-label="Search for experiences"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery && setSearchQuery(e.target.value)}
-        />
-      </div>
+      {showFilters && (
+        <div className="search-box" role="search" aria-label="Search and filter events">
+          <input
+            type="text"
+            className="search-input"
+            placeholder="Search event name..."
+            aria-label="Search event name"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery && setSearchQuery(e.target.value)}
+          />
+
+          <select
+            className="search-pill-select"
+            aria-label="Event type"
+            value={selectedType}
+            onChange={(e) => setSelectedType && setSelectedType(e.target.value)}
+          >
+            <option value="all">All Types</option>
+            {typeOptions.map((type) => (
+              <option key={type} value={type}>
+                {formatOptionLabel(type)}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="search-pill-select"
+            aria-label="Event category"
+            value={selectedCategory}
+            onChange={(e) =>
+              setSelectedCategory && setSelectedCategory(e.target.value)
+            }
+          >
+            <option value="all">All Categories</option>
+            {categoryOptions.map((category) => (
+              <option key={category} value={category}>
+                {formatOptionLabel(category)}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       <nav className="nav-links" aria-label="Main navigation">
-        <Link to="/" className="nav-pill">
-          Homepage
-        </Link>
+        
 
         {user ? (
           <>
-            <Link to="/dashboard" className="nav-pill nav-pill--primary">
-              Dashboard
-            </Link>
+            {renderRoleLinks()}
             <button
               type="button"
               onClick={logout}

@@ -24,7 +24,11 @@ function formatEventDate(dateString) {
   };
 }
 
-function GetAllEvents({ searchQuery = "" }) {
+function GetAllEvents({
+  searchQuery = "",
+  selectedType = "all",
+  selectedCategory = "all",
+}) {
   const [events, setEvents] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -47,13 +51,20 @@ function GetAllEvents({ searchQuery = "" }) {
   }, []);
 
   const filteredEvents = events.filter((oneEvent) => {
-    const query = searchQuery.toLowerCase();
-    const nameMatch = oneEvent.name?.toLowerCase().includes(query);
-    const locationMatch = oneEvent.location?.toLowerCase().includes(query);
-    const categoryMatch = oneEvent.category?.name?.toLowerCase().includes(query);
-    const typeMatch = oneEvent.type?.name?.toLowerCase().includes(query);
+    const query = searchQuery.trim().toLowerCase();
 
-    return nameMatch || locationMatch || categoryMatch || typeMatch;
+    const searchMatch =
+      !query ||
+      oneEvent.name?.toLowerCase().includes(query) ||
+      oneEvent.location?.toLowerCase().includes(query);
+
+    const typeMatch =
+      selectedType === "all" || oneEvent.type?.name === selectedType;
+
+    const categoryMatch =
+      selectedCategory === "all" || oneEvent.category?.name === selectedCategory;
+
+    return searchMatch && typeMatch && categoryMatch;
   });
 
   if (loading) {
@@ -82,8 +93,7 @@ function GetAllEvents({ searchQuery = "" }) {
         <header className="events-page-header">
           <h1 className="events-page-title">All Events</h1>
           <Link to="/events/create" className="btn-add-event">
-            
-              + Add New Event
+            + Add New Event
           </Link>
         </header>
 
