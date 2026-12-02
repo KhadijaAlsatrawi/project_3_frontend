@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import { getAllGuests } from "../services/guestService";
 import { deleteOneEvent, getAllEvents } from "../services/eventService";
 import { useAuth } from "../context/AuthContext";
-import { EventPopup } from "../components/js/EventPopup";
+import { EventPopup } from "../components/EventPopup";
 import "./Homepage.css";
 import fallbackGuestImg from "../assets/updatedProfileIamge.jpg";
 import fallbackeventImg from "../assets/eventImage.jpg";

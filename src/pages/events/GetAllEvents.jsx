@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
+import { useNavigate, Link } from "react-router";
 import { getAllEvents } from "../../services/eventService";
-import { Link } from "react-router";
+import { EventPopup } from "../../components/EventPopup";
 import Spinner from "../../components/Spinner";
 import fallbackEventImg from "../../assets/eventImage.jpg";
 import "../events/eventPages.css";
@@ -25,12 +26,21 @@ function formatEventDate(dateString) {
   };
 }
 
+function resolveEventImage(eventItem) {
+  if (!eventItem?.eventImage) return FALLBACK_EVENT_IMG;
+  if (eventItem.eventImage.startsWith("http")) return eventItem.eventImage;
+  return `${api.defaults.baseURL}${eventItem.eventImage}`;
+}
+
 function GetAllEvents({
   searchQuery = "",
   selectedType = "all",
   selectedCategory = "all",
+  canManage = false,
 }) {
+  const navigate = useNavigate();
   const [events, setEvents] = useState([]);
+  const [selectedEvent, setSelectedEvent] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -67,6 +77,28 @@ function GetAllEvents({
 
     return searchMatch && typeMatch && categoryMatch;
   });
+
+  function handleEditEvent(eventItem) {
+    const id = eventItem._id || eventItem.id;
+    setSelectedEvent(null);
+    navigate(`/events/${id}/edit`);
+  }
+
+  async function handleDeleteEvent(eventId) {
+    // Wire your delete service here, e.g.:
+    // await deleteEvent(eventId);
+    setEvents((prev) =>
+      prev.filter((item) => (item._id || item.id) !== eventId)
+    );
+    setSelectedEvent(null);
+  }
+
+  const popupEvent = selectedEvent
+    ? {
+        ...selectedEvent,
+        imageUrl: resolveEventImage(selectedEvent),
+      }
+    : null;
 
   if (loading) {
     return (
@@ -116,17 +148,24 @@ function GetAllEvents({
                 ].filter(Boolean);
 
                 return (
-                  <article key={oneEvent._id} className="event-card">
-                    <Link
-                      to={`/events/${oneEvent._id}`}
-                      className="card-link-wrapper"
-                    >
+                  <article
+                    key={oneEvent._id}
+                    className="event-card"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedEvent(oneEvent)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedEvent(oneEvent);
+                      }
+                    }}
+                  >
+                    <div className="card-link-wrapper">
                       <div className="event-media">
                         <img
-                            src={oneEvent.eventImage
-                                ? `${api.defaults.baseURL}${oneEvent.eventImage}`
-                                : FALLBACK_EVENT_IMG}
-                            alt={oneEvent.name}
+                          src={resolveEventImage(oneEvent)}
+                          alt={oneEvent.name}
                         />
                         {formattedDate && (
                           <div className="date-badge">
@@ -146,7 +185,7 @@ function GetAllEvents({
                           </p>
                         </div>
                       </div>
-                    </Link>
+                    </div>
                   </article>
                 );
               })}
@@ -156,6 +195,14 @@ function GetAllEvents({
           )}
         </section>
       </main>
+
+      <EventPopup
+        event={popupEvent}
+        canManage={canManage}
+        onClose={() => setSelectedEvent(null)}
+        onEdit={handleEditEvent}
+        onDelete={handleDeleteEvent}
+      />
     </div>
   );
 }
