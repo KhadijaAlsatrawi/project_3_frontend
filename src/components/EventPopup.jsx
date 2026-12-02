@@ -281,29 +281,21 @@ async function handleRemoveGuest(guestId) {
           {eventGuests.length !== 0 ? (
             <div className="event-guests-list">
               {eventGuests.map((oneGuest) => (
-                <div key={oneGuest._id} className="event-guest">
+                  <div key={oneGuest._id} className="event-guest">
 
-                  {oneGuest.profileImage ? (
-                    <img
-                      src={`${api.defaults.baseURL}${oneGuest.profileImage}`}
-                      alt={oneGuest.fullName}
-                      width="60"
-                    />
-                  ) : null}
+                      <p>{oneGuest.fullName}</p>
 
-                  <p>{oneGuest.fullName}</p>
+                      {canManageGuests ? (
+                          <button
+                              type="button"
+                              className="btn-delete"
+                              onClick={() => handleRemoveGuest(oneGuest._id)}
+                          >
+                              Remove
+                          </button>
+                      ) : null}
 
-                  {canManageGuests ? (
-                    <button
-                      type="button"
-                      className="btn-delete"
-                      onClick={() => handleRemoveGuest(oneGuest._id)}
-                    >
-                      Remove
-                    </button>
-                  ) : null}
-
-                </div>
+                  </div>
               ))}
             </div>
           ) : (
