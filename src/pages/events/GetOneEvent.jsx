@@ -117,6 +117,13 @@ function GetOneEvent() {
     <div>
       {event ? <div><h1>Event Details</h1>
         <h2>{event.name}</h2>
+      {event.eventImage ? (
+          <img
+              src={`${import.meta.env.VITE_BACK_END_SERVER_URL}${event.eventImage}`}
+              alt={event.name}
+              width="300"
+          />
+      ) : null}
         <p><b>Date: </b>{formattedDate}</p>
         <p><b>Time: </b>{event.time}</p>
         <p><b>Location: </b>{event.location}</p>
