@@ -5,6 +5,7 @@ import Spinner from "../../components/Spinner"
 import LocationMap from "../../components/LocationMap"
 import { toast } from "react-toastify"
 import "./eventPages.css"
+import api from "../../services/api"
 
 function UpdateOneEvent() {
     const [formData, setFormData] = useState({
@@ -26,6 +27,7 @@ function UpdateOneEvent() {
     const [error, setError] = useState(null)
     const [loading, setLoading] = useState(true)
     const [eventImage, setEventImage] = useState(null)
+    
 
 
     const navigate = useNavigate()
@@ -35,22 +37,7 @@ function UpdateOneEvent() {
     }
 
     function handleImageChange(event) {
-        const selectedImage = event.target.files?.[0] || null
-        const allowedTypes = ["image/jpeg", "image/png"]
-
-        if (selectedImage && !allowedTypes.includes(selectedImage.type)) {
-            toast.error("Choose a PNG or JPEG image.")
-            event.target.value = ""
-            return
-        }
-
-        if (selectedImage && selectedImage.size > 5 * 1024 * 1024) {
-            toast.error("The image must be 5 MB or smaller.")
-            event.target.value = ""
-            return
-        }
-
-        setEventImage(selectedImage)
+        setEventImage(event.target.files[0])
     }
 
     function handleLocationSelect(lat, lng) {
@@ -281,43 +268,24 @@ async function handleSubmit(event) {
 
                             <div className="event-image-upload">
 
-                                <label
-                                    htmlFor="eventImage"
-                                    className="upload-area"
-                                >
-                                    <span className="upload-icon">
-                                        <i className="fa-regular fa-image"></i>
-                                    </span>
-
-                                    <span className="upload-title">
-                                        Upload Event Image
-                                    </span>
-
-                                    <span className="upload-description">
-                                        PNG or JPEG, up to 5 MB
-                                    </span>
-
-                                    <span className="upload-button">
-                                        Choose Image
-                                    </span>
-
-                                    <span className="upload-filename">
-                                        {eventImage
-                                            ? eventImage.name
-                                            : formData.eventImage
-                                                ? "Current image will be kept"
-                                                : "No image selected"}
-                                    </span>
-                                </label>
-
-                                <input
-                                    type="file"
-                                    id="eventImage"
-                                    name="eventImage"
-                                    accept="image/png, image/jpeg, image/jpg"
-                                    onChange={handleImageChange}
-                                    className="event-image-input"
+                            {formData.eventImage ? (
+                                <img
+                                    src={`${api.defaults.baseURL}${formData.eventImage}`}
+                                    alt="Current Event Image"
+                                    width="200"
                                 />
+                            ) : (
+                                <p>No image uploaded</p>
+                            )}
+
+
+                            <input
+                                type="file"
+                                id="eventImage"
+                                name="eventImage"
+                                accept="image/*"
+                                onChange={handleImageChange}
+                            />
 
                             </div>
                         </div>
