@@ -25,7 +25,7 @@ const SignInForm = () => {
     try {
       const signedInUser = await signIn(formData);
       setUser(signedInUser);
-      navigate('/dashboard');
+      navigate('/');
     } catch (err) {
       console.log(`Error: ${err}`);
       setError(err?.response?.data?.message || 'Sign in failed. Please try again.');

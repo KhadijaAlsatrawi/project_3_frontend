@@ -6,7 +6,6 @@ import Navbar from "./components/Navbar";
 import SignupPage from "./pages/auth/SignupPage";
 import Homepage from "./pages/Homepage";
 import SignInPage from "./pages/auth/SigninPage";
-import Dashboard from "./pages/Dashboard";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminProtectedRoute from "./components/AdminProtectedRoute";
@@ -67,7 +66,6 @@ function App() {
         <Route path="/" element={<Homepage />} />
         <Route path="/sign-up" element={<SignupPage />} />
         <Route path="/sign-in" element={<SignInPage />} />
-        <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
         <Route path="/guests/create" element={<CreatorProtectedRoute><CreateOneGuest/></CreatorProtectedRoute>}></Route>
         <Route path="/guests" element={<CreatorProtectedRoute><GetAllGuests/></CreatorProtectedRoute>}></Route>
         <Route path="/guests/:guestId" element={<CreatorProtectedRoute><GetOneGuest/></CreatorProtectedRoute>}></Route>
