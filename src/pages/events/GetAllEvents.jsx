@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import Spinner from "../../components/Spinner";
 import fallbackEventImg from "../../assets/eventImage.jpg";
 import "../events/eventPages.css";
+import api from "../../services/api";
 
 const FALLBACK_EVENT_IMG = fallbackEventImg;
 
@@ -122,8 +123,10 @@ function GetAllEvents({
                     >
                       <div className="event-media">
                         <img
-                          src={oneEvent.image || FALLBACK_EVENT_IMG}
-                          alt={oneEvent.name}
+                            src={oneEvent.eventImage
+                                ? `${api.defaults.baseURL}${oneEvent.eventImage}`
+                                : FALLBACK_EVENT_IMG}
+                            alt={oneEvent.name}
                         />
                         {formattedDate && (
                           <div className="date-badge">

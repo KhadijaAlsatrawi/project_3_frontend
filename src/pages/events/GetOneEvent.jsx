@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { getOneEvent, addGuest, removeGuest } from "../../services/eventService"
 import { createInvite, findMyInvite, deleteOneInvite } from "../../services/inviteService"
 import { getAllGuests } from "../../services/guestService"
 import { Link, useParams, useNavigate } from "react-router"
