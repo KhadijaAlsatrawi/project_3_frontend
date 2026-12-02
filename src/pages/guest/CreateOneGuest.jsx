@@ -11,6 +11,8 @@ function CreateOneGuest() {
         phoneNumber: '',
         profileImage: ''
     });
+    const [profileImage, setProfileImage] = useState(null)
+
     const navigate = useNavigate();
 
     function handleChange(event) {
@@ -23,10 +25,29 @@ function CreateOneGuest() {
     }
 
     async function handleSubmit(event) {
-        event.preventDefault();
-        await createOneGuest(formData);
-        toast.success("Guest created")
-        navigate('/');
+        event.preventDefault()
+
+        const data = new FormData()
+
+        data.append("fullName", formData.fullName)
+        data.append("email", formData.email)
+        data.append("phoneNumber", formData.phoneNumber)
+
+        if (profileImage) {
+            data.append("profileImage", profileImage)
+        }
+
+        try {
+            await createOneGuest(data)
+            toast.success("Guest created")
+            navigate("/")
+        } catch (err) {
+            console.log(err)
+        }
+    }
+
+    function handleImageChange(event) {
+        setProfileImage(event.target.files[0])
     }
 
     return (
@@ -75,14 +96,14 @@ function CreateOneGuest() {
                 </div>
 
                 <div className="form-group">
-                    <label htmlFor="profileImage">Profile Image</label>
+                    <label htmlFor="profileImage">Profile Image:</label>
+
                     <input
-                        type="url"
-                        name="profileImage"
+                        type="file"
                         id="profileImage"
-                        placeholder="https://example.com/avatar.jpg"
-                        value={formData.profileImage}
-                        onChange={handleChange}
+                        name="profileImage"
+                        accept="image/*"
+                        onChange={handleImageChange}
                     />
                 </div>
 

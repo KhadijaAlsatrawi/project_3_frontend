@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import "./Homepage.css";
 import fallbackGuestImg from "../assets/updatedProfileIamge.jpg";
 import fallbackeventImg from "../assets/eventImage.jpg";
+import api from "../services/api";
 
 const FALLBACK_EVENT_IMG = fallbackeventImg;
 const FALLBACK_GUEST_IMG = fallbackGuestImg;
@@ -98,8 +99,10 @@ function Homepage({ searchQuery = "" }) {
                     >
                       <div className="event-media">
                         <img
-                          src={oneEvent.image || FALLBACK_EVENT_IMG}
-                          alt={oneEvent.name}
+                            src={oneEvent.eventImage
+                                ? `${api.defaults.baseURL}${oneEvent.eventImage}`
+                                : FALLBACK_EVENT_IMG}
+                            alt={oneEvent.name}
                         />
                         {formattedDate && (
                           <div className="date-badge">
@@ -142,8 +145,10 @@ function Homepage({ searchQuery = "" }) {
                 <article key={oneGuest._id} className="guest-card">
                   <div className="guest-portrait">
                     <img
-                      src={oneGuest.profileImage || FALLBACK_GUEST_IMG}
-                      alt={oneGuest.fullName}
+                        src={oneGuest.profileImage
+                            ? `${api.defaults.baseURL}${oneGuest.profileImage}`
+                            : FALLBACK_GUEST_IMG}
+                        alt={oneGuest.fullName}
                     />
                   </div>
                   <div className="guest-body">
