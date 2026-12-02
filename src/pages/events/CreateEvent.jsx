@@ -49,53 +49,54 @@ function CreateEvent() {
         setFormData({ ...formData, [event.target.name]: event.target.value })
     }
 
-async function handleSubmit(event) {
-    event.preventDefault()
+    async function handleSubmit(event) {
+        event.preventDefault()
+        const data = new FormData()
 
-        await createOneEvent(formData)
-        toast.success("Event created")
-        navigate('/events')
-    const data = new FormData()
+        data.append("name", formData.name)
+        data.append("date", formData.date)
+        data.append("time", formData.time)
+        data.append("location", formData.location)
+        data.append("description", formData.description)
+        data.append("numberOfAttendees", formData.numberOfAttendees)
+        data.append("type", formData.type)
+        data.append("category", formData.category)
 
-    data.append("name", formData.name)
-    data.append("date", formData.date)
-    data.append("time", formData.time)
-    data.append("location", formData.location)
-    data.append("description", formData.description)
-    data.append("numberOfAttendees", formData.numberOfAttendees)
-    data.append("type", formData.type)
-    data.append("category", formData.category)
+        if (formData.latitude != null &&
+            formData.longitude != null) {
+            data.append("latitude", formData.latitude)
+            data.append("longitude", formData.longitude)
+        }
 
-    if (formData.latitude != null &&
-        formData.longitude != null) {
-        data.append("latitude", formData.latitude)
-        data.append("longitude", formData.longitude)
-    }
+        if (eventImage) {
+            data.append("eventImage", eventImage)
+        }
 
-    if (eventImage) {
-        data.append("eventImage", eventImage)
-    }
+        try {
+            await createOneEvent(data)
+            toast.success("Event created")
+            navigate('/events')
 
-    try {
-        await createOneEvent(data)
-        navigate("/events")
-
-    } catch (err) {
-        if (err.response) {
-            console.log(err.response.data)
-        } else {
-            console.log(err.message)
+        } catch (err) {
+            if (err.response) {
+                console.log(err.response.data)
+            } else {
+                console.log(err.message)
+                }
             }
         }
-    }
 
     function handleLocationSelect(lat, lng) {
         setFormData(previousData => ({
             ...previousData,
             latitude: lat,
             longitude: lng
-    }))
-}
+        }))
+    }
+    
+    function handleImageChange(event) {
+        setEventImage(event.target.files[0])
+    }
     return (
         <div className="page-wrapper">
             <main className="main-content">
@@ -194,6 +195,15 @@ async function handleSubmit(event) {
                             </div>
                         </div>
 
+                        <div className="form-group">
+                            <label htmlFor="category">Event category:</label>
+                            <select required onChange={handleChange} name="category" id="category" value={formData.category}>
+                                <option value="">Select Category</option>
+                                {categories.map((onecategory) =>
+                                    <option key={onecategory._id} value={onecategory._id}>{onecategory.name}</option>
+                                )}
+                            </select>
+                        </div>
                 <label htmlFor="category">Event category:</label>
                 <select required onChange={handleChange} name="category" id="category" value={formData.category}>
                     <option value="">Select Category</option>
@@ -203,6 +213,15 @@ async function handleSubmit(event) {
 
 
                 </select>
+
+                <label htmlFor="eventImage">Event Image:</label>
+                <input
+                    type="file"
+                    id="eventImage"
+                    name="eventImage"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                />
 
                         <div className="form-actions">
                             <button type="submit" className="btn-submit">Add +</button>
