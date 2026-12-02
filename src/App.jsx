@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Route, Routes } from "react-router";
 import { ToastContainer } from "react-toastify";
 
@@ -21,11 +22,43 @@ import GetOneInvite from "./pages/events/GetOneInvite"
 import UpdateOneEvent from "./pages/events/UpdateOneEvent"
 import AdminDashboard from "./pages/admin/AdminDashboard";
 
+import { getAllTypes, getAllCategories } from "./services/eventService";
 
 function App() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedType, setSelectedType] = useState("all");
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [typeOptions, setTypeOptions] = useState([]);
+  const [categoryOptions, setCategoryOptions] = useState([]);
+
+  useEffect(() => {
+    async function loadOptions() {
+      try {
+        const [types, categories] = await Promise.all([
+          getAllTypes(),
+          getAllCategories(),
+        ]);
+        setTypeOptions(types.map((t) => t.name));
+        setCategoryOptions(categories.map((c) => c.name));
+      } catch (err) {
+        console.log(err);
+      }
+    }
+    loadOptions();
+  }, []);
+
   return (
     <div>
-      <Navbar/>
+      <Navbar
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        selectedType={selectedType}
+        setSelectedType={setSelectedType}
+        typeOptions={typeOptions}
+        selectedCategory={selectedCategory}
+        setSelectedCategory={setSelectedCategory}
+        categoryOptions={categoryOptions}
+      />
       <Routes>
         <Route path="/" element={<Homepage />} />
         <Route path="/sign-up" element={<SignupPage />} />
@@ -37,15 +70,33 @@ function App() {
         <Route path="/guests/:guestId/edit" element={<ProtectedRoute><UpdateGuest/></ProtectedRoute>}></Route>
 
         <Route path="/events/create" element={<ProtectedRoute><CreateEvent/></ProtectedRoute>}></Route>
-        <Route path="/events" element={<GetAllEvents/>}></Route>
-        <Route path="/events/my-events" element={<ProtectedRoute><GetAllMyEvents/></ProtectedRoute>}></Route>
+        <Route
+          path="/events"
+          element={
+            <GetAllEvents
+              searchQuery={searchQuery}
+              selectedType={selectedType}
+              selectedCategory={selectedCategory}
+            />
+          }
+        ></Route>
+        <Route
+          path="/events/my-events"
+          element={
+            <ProtectedRoute>
+              <GetAllMyEvents
+                searchQuery={searchQuery}
+                selectedType={selectedType}
+                selectedCategory={selectedCategory}
+              />
+            </ProtectedRoute>
+          }
+        ></Route>
         <Route path="/events/:eventId" element={<GetOneEvent/>}></Route>
         <Route path="/invites/:inviteId" element={<ProtectedRoute><GetOneInvite/></ProtectedRoute>}></Route>
         <Route path="/events/:eventId/edit" element={<ProtectedRoute><UpdateOneEvent/></ProtectedRoute>}></Route>
 
         <Route path="/admin" element={<ProtectedRoute><AdminDashboard/></ProtectedRoute>}></Route>
-                                               
-
       </Routes>
 
       <ToastContainer />

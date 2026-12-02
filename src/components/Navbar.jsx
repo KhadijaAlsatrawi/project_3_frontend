@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useAuth } from "../context/AuthContext";
 import "./Navbar.css";
 
@@ -21,6 +21,9 @@ function Navbar({
   categoryOptions = [],
 }) {
   const { logout, user } = useAuth();
+  const { pathname } = useLocation();
+
+  const showFilters = pathname === "/events" || pathname === "/events/my-events";
 
   const renderRoleLinks = () => {
     const role = user?.role?.toLowerCase();
@@ -95,48 +98,48 @@ function Navbar({
         <span>gatherly</span>
       </Link>
 
-      <div className="search-box" role="search" aria-label="Search and filter events">
-        
+      {showFilters && (
+        <div className="search-box" role="search" aria-label="Search and filter events">
+          <input
+            type="text"
+            className="search-input"
+            placeholder="Search event name..."
+            aria-label="Search event name"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery && setSearchQuery(e.target.value)}
+          />
 
-        <input
-          type="text"
-          className="search-input"
-          placeholder="Search event name..."
-          aria-label="Search event name"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery && setSearchQuery(e.target.value)}
-        />
+          <select
+            className="search-pill-select"
+            aria-label="Event type"
+            value={selectedType}
+            onChange={(e) => setSelectedType && setSelectedType(e.target.value)}
+          >
+            <option value="all">All Types</option>
+            {typeOptions.map((type) => (
+              <option key={type} value={type}>
+                {formatOptionLabel(type)}
+              </option>
+            ))}
+          </select>
 
-        <select
-          className="search-pill-select"
-          aria-label="Event type"
-          value={selectedType}
-          onChange={(e) => setSelectedType && setSelectedType(e.target.value)}
-        >
-          <option value="all">All Types</option>
-          {typeOptions.map((type) => (
-            <option key={type} value={type}>
-              {formatOptionLabel(type)}
-            </option>
-          ))}
-        </select>
-
-        <select
-          className="search-pill-select"
-          aria-label="Event category"
-          value={selectedCategory}
-          onChange={(e) =>
-            setSelectedCategory && setSelectedCategory(e.target.value)
-          }
-        >
-          <option value="all">All Categories</option>
-          {categoryOptions.map((category) => (
-            <option key={category} value={category}>
-              {formatOptionLabel(category)}
-            </option>
-          ))}
-        </select>
-      </div>
+          <select
+            className="search-pill-select"
+            aria-label="Event category"
+            value={selectedCategory}
+            onChange={(e) =>
+              setSelectedCategory && setSelectedCategory(e.target.value)
+            }
+          >
+            <option value="all">All Categories</option>
+            {categoryOptions.map((category) => (
+              <option key={category} value={category}>
+                {formatOptionLabel(category)}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       <nav className="nav-links" aria-label="Main navigation">
         <Link to="/" className="nav-pill">
