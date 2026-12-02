@@ -11,7 +11,7 @@ async function getCreatorRequests(){
 }
 
 async function acceptCreatorRequest(userId){
-    const response = await api.patch(`/creator-requests/${userId}/accept`)
+    const response = await api.put(`/creator-requests/${userId}/accept`)
     return response.data
 }   
 

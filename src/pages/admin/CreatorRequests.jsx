@@ -45,7 +45,7 @@ function CreatorRequests() {
         <div>
             {requests.map(oneRequest => (
                 <div key={oneRequest._id}>
-                    <h3>{oneRequest.username}</h3>
+                    <h3>{oneRequest.fullName}</h3>
                     <p>Email: {oneRequest.email}</p>
                     <p>Status: {oneRequest.creatorRequest}</p>
                     <button onClick={()=>{
