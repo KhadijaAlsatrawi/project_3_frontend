@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import "./EventPopup.css";
+import { getAllGuests } from "../services/guestService";
+import { addGuest, removeGuest, getOneEvent } from "../services/eventService";
+import { toast } from "react-toastify";
+import api from "../services/api";
+
 
 function formatEventDate(dateValue) {
   if (!dateValue) return null;
@@ -30,23 +35,34 @@ export function EventPopup({
 }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isRegistering, setIsRegistering] = useState(false);
+  const [guests, setGuests] = useState([]);
+  const [eventGuests, setEventGuests] = useState([]);
+  const [selectedGuest, setSelectedGuest] = useState("");
 
-  useEffect(() => {
-    if (!event) return undefined;
+useEffect(() => {
+  if (event) {
+    setSelectedGuest("");
 
-    function handleKeyDown(keyboardEvent) {
-      if (keyboardEvent.key === "Escape") onClose();
+    async function loadEventGuests() {
+      try {
+        const response = await getOneEvent(event._id || event.id);
+        setEventGuests(response.guests || []);
+      } catch (err) {
+        console.log(err);
+      }
     }
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
+    loadEventGuests();
 
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [event, onClose]);
+    if (
+      currentUser &&
+      currentUser.role === "creator" &&
+      String(getUserId(currentUser)) === String(getUserId(event.creator))
+    ) {
+      loadGuests();
+    }
+  }
+}, [event, currentUser]);
 
   if (!event) return null;
 
@@ -59,10 +75,14 @@ export function EventPopup({
     Boolean(creatorId) &&
     String(currentUserId) === String(creatorId);
   const canManage = isCreator || currentUser?.role === "admin";
+  const canManageGuests =
+  isCreator &&
+  currentUser &&
+  currentUser.role === "creator";
 
   const attendeesList = Array.isArray(event.attendees) ? event.attendees : [];
   const attendeesCount = attendeesList.length;
-  const guestsCount = Array.isArray(event.guests) ? event.guests.length : 0;
+  const guestsCount = eventGuests.length;
 
   const isRegistered =
     Boolean(currentUserId) &&
@@ -97,6 +117,59 @@ export function EventPopup({
       await onRegister?.(eventId);
     } finally {
       setIsRegistering(false);
+    }
+  }
+
+  async function handleAddGuest() {
+  try {
+    if (!selectedGuest) {
+      return;
+    }
+
+    await addGuest(eventId, {
+      guestId: selectedGuest
+    });
+
+    const response = await getOneEvent(eventId);
+
+    setEventGuests(response.guests || []);
+    setSelectedGuest("");
+
+    toast.success("Guest added successfully");
+
+  } catch (err) {
+    if (err.response && err.response.data) {
+      toast.error(err.response.data.message);
+    } else {
+      toast.error("Failed to add guest");
+    }
+  }
+}
+
+async function handleRemoveGuest(guestId) {
+  try {
+    await removeGuest(eventId, guestId);
+
+    const response = await getOneEvent(eventId);
+
+    setEventGuests(response.guests || []);
+
+    toast.success("Guest removed successfully");
+
+  } catch (err) {
+    if (err.response && err.response.data) {
+      toast.error(err.response.data.message);
+    } else {
+      toast.error("Failed to remove guest");
+    }
+  }
+}
+  async function loadGuests() {
+    try {
+      const response = await getAllGuests();
+      setGuests(response);
+    } catch (err) {
+      console.log(err);
     }
   }
 
@@ -200,6 +273,84 @@ export function EventPopup({
         <div className="event-description-box">
           <h3>About this event</h3>
           <p>{event.description || "No description provided."}</p>
+        </div>
+
+        <div className="event-description-box">
+          <h3>Event Guests ({guestsCount})</h3>
+
+          {eventGuests.length !== 0 ? (
+            <div className="event-guests-list">
+              {eventGuests.map((oneGuest) => (
+                <div key={oneGuest._id} className="event-guest">
+
+                  {oneGuest.profileImage ? (
+                    <img
+                      src={`${api.defaults.baseURL}${oneGuest.profileImage}`}
+                      alt={oneGuest.fullName}
+                      width="60"
+                    />
+                  ) : null}
+
+                  <p>{oneGuest.fullName}</p>
+
+                  {canManageGuests ? (
+                    <button
+                      type="button"
+                      className="btn-delete"
+                      onClick={() => handleRemoveGuest(oneGuest._id)}
+                    >
+                      Remove
+                    </button>
+                  ) : null}
+
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p>No guests added yet.</p>
+          )}
+
+          {canManageGuests ? (
+            <div className="add-guest-section">
+
+              <label htmlFor="selectedGuest">
+                Select Guest:
+              </label>
+
+              <select
+                id="selectedGuest"
+                value={selectedGuest}
+                onChange={(e) => setSelectedGuest(e.target.value)}
+              >
+                <option value="">Select Guest</option>
+
+                {guests
+                  .filter((oneGuest) =>
+                    !eventGuests.some((eventGuest) =>
+                      eventGuest._id === oneGuest._id
+                    )
+                  )
+                  .map((oneGuest) => (
+                    <option
+                      key={oneGuest._id}
+                      value={oneGuest._id}
+                    >
+                      {oneGuest.fullName}
+                    </option>
+                  ))}
+              </select>
+
+              <button
+                type="button"
+                className="btn-edit"
+                onClick={handleAddGuest}
+                disabled={!selectedGuest}
+              >
+                + Add Guest
+              </button>
+
+            </div>
+          ) : null}
         </div>
 
         {/* Creator/Admin: Edit & Delete | Normal Logged-in User: Register */}
