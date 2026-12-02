@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import "./EventPopup.css";
 
 function formatEventDate(dateValue) {
@@ -13,16 +14,22 @@ function formatEventDate(dateValue) {
   }).format(date);
 }
 
+function getUserId(userOrId) {
+  if (!userOrId) return null;
+  if (typeof userOrId === "string") return userOrId;
+  return userOrId._id || userOrId.id || null;
+}
+
 export function EventPopup({
   event,
-  canManage,
+  currentUser,
   onClose,
   onEdit,
   onDelete,
-  onSelectAttendees,
-  onSelectGuests,
+  onRegister,
 }) {
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isRegistering, setIsRegistering] = useState(false);
 
   useEffect(() => {
     if (!event) return undefined;
@@ -44,15 +51,32 @@ export function EventPopup({
   if (!event) return null;
 
   const eventId = event._id || event.id;
+  const currentUserId = getUserId(currentUser);
+  const creatorId = getUserId(event.creator);
+
+  const isCreator =
+    Boolean(currentUserId) &&
+    Boolean(creatorId) &&
+    String(currentUserId) === String(creatorId);
+  const canManage = isCreator || currentUser?.role === "admin";
+
+  const attendeesList = Array.isArray(event.attendees) ? event.attendees : [];
+  const attendeesCount = attendeesList.length;
+  const guestsCount = Array.isArray(event.guests) ? event.guests.length : 0;
+
+  const isRegistered =
+    Boolean(currentUserId) &&
+    attendeesList.some(
+      (attendee) => String(getUserId(attendee)) === String(currentUserId)
+    );
+
+  const isFull =
+    typeof event.numberOfAttendees === "number" &&
+    attendeesCount >= event.numberOfAttendees;
+
   const formattedDate = formatEventDate(event.date ?? event.dateTime);
   const categoryName = event.category?.name || event.category || "Uncategorized";
   const typeName = event.type?.name || event.type;
-  const attendeesCount = Array.isArray(event.attendees)
-    ? event.attendees.length
-    : Number(event.attendeesCount ?? 0);
-  const guestsCount = Array.isArray(event.guests)
-    ? event.guests.length
-    : Number(event.guestsCount ?? 0);
 
   async function handleDelete() {
     if (!window.confirm(`Delete "${event.name}"? This cannot be undone.`)) {
@@ -61,13 +85,22 @@ export function EventPopup({
 
     setIsDeleting(true);
     try {
-      await onDelete(eventId);
+      await onDelete?.(eventId);
     } finally {
       setIsDeleting(false);
     }
   }
 
-  return (
+  async function handleRegister() {
+    setIsRegistering(true);
+    try {
+      await onRegister?.(eventId);
+    } finally {
+      setIsRegistering(false);
+    }
+  }
+
+  return createPortal(
     <div
       className="event-backdrop"
       onClick={(clickEvent) => {
@@ -86,7 +119,7 @@ export function EventPopup({
           onClick={onClose}
           aria-label="Close event details"
         >
-          &times;
+          ×
         </button>
 
         <div className="event-top">
@@ -160,12 +193,6 @@ export function EventPopup({
                 </p>
               </div>
 
-              {(event.latitude != null || event.longitude != null) && (
-                <p className="event-coords">
-                  <strong>Coordinates:</strong> {event.latitude ?? "—"}{" "}
-                  {event.longitude ?? "—"}
-                </p>
-              )}
             </div>
           </div>
         </div>
@@ -175,12 +202,13 @@ export function EventPopup({
           <p>{event.description || "No description provided."}</p>
         </div>
 
-        {canManage && (
+        {/* Creator/Admin: Edit & Delete | Normal Logged-in User: Register */}
+        {canManage ? (
           <div className="event-actions">
             <button
               type="button"
               className="btn-edit"
-              onClick={() => onEdit(event)}
+              onClick={() => onEdit?.(event)}
             >
               Edit event
             </button>
@@ -193,8 +221,28 @@ export function EventPopup({
               {isDeleting ? "Deleting…" : "Delete event"}
             </button>
           </div>
+        ) : (
+          currentUserId && (
+            <div className="event-actions event-actions--single">
+              <button
+                type="button"
+                className="btn-register"
+                onClick={handleRegister}
+                disabled={isRegistering || isRegistered || isFull}
+              >
+                {isRegistered
+                  ? "Registered"
+                  : isFull
+                    ? "Event Full"
+                    : isRegistering
+                      ? "Registering…"
+                      : "Register"}
+              </button>
+            </div>
+          )
         )}
       </section>
-    </div>
+    </div>,
+    document.body
   );
 }

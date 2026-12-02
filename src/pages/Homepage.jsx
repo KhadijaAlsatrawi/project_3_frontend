@@ -2,8 +2,10 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { getAllGuests } from "../services/guestService";
 import { deleteOneEvent, getAllEvents } from "../services/eventService";
+import { createInvite } from "../services/inviteService";
 import { useAuth } from "../context/AuthContext";
 import { EventPopup } from "../components/EventPopup";
+import Spinner from "../components/Spinner";
 import "./Homepage.css";
 import fallbackGuestImg from "../assets/updatedProfileIamge.jpg";
 import fallbackeventImg from "../assets/eventImage.jpg";
@@ -30,23 +32,36 @@ function formatEventDate(dateString) {
   };
 }
 
+function resolveEventImage(event) {
+  if (!event?.eventImage) return FALLBACK_EVENT_IMG;
+  if (event.eventImage.startsWith("http")) return event.eventImage;
+  return `${api.defaults.baseURL}${event.eventImage}`;
+}
+
 function Homepage({ searchQuery = "" }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [guests, setGuests] = useState([]);
   const [events, setEvents] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   async function loadEvents() {
     try {
+      setLoading(true);
       const response = await getAllEvents();
       const eventList = Array.isArray(response)
         ? response
         : response?.events || [];
       setEvents(eventList);
+      setError(null);
     } catch (error) {
       console.error("Failed to load events:", error);
       setEvents([]);
+      setError(error.response?.data?.message || "Failed to load events.");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -98,23 +113,46 @@ function Homepage({ searchQuery = "" }) {
     }
   }
 
-  const creatorId =
-    typeof selectedEvent?.creator === "object"
-      ? selectedEvent.creator?._id
-      : selectedEvent?.creator;
-  const userId = user?._id || user?.id;
-  const canManageEvent =
-    user?.role === "creator" &&
-    creatorId &&
-    userId &&
-    String(creatorId) === String(userId);
+ async function handleRegisterEvent(eventId) {
+    try {
+      const invite = await createInvite(eventId);
+      setSelectedEvent(null);
+      navigate(`/invites/${invite._id}`);
+    } catch (registerError) {
+      console.error("Failed to register for event:", registerError);
+      toast.error(
+        registerError.response?.data?.message || "Failed to register for event."
+      );
+    }
+  }
 
   const popupEvent = selectedEvent
     ? {
         ...selectedEvent,
-        imageUrl: selectedEvent.image || FALLBACK_EVENT_IMG,
+        imageUrl: resolveEventImage(selectedEvent),
       }
     : null;
+
+  if (loading) {
+    return (
+      <div className="page-wrapper">
+        <main className="main-content main-content--centered">
+          <Spinner />
+        </main>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="page-wrapper">
+        <main className="main-content">
+          <p className="empty-state empty-state--error">{error}</p>
+        </main>
+      </div>
+    );
+  }
+
 
   return (
     <div className="page-wrapper">
@@ -151,10 +189,8 @@ function Homepage({ searchQuery = "" }) {
                     <div className="card-link-wrapper">
                       <div className="event-media">
                         <img
-                            src={oneEvent.eventImage
-                                ? `${api.defaults.baseURL}${oneEvent.eventImage}`
-                                : FALLBACK_EVENT_IMG}
-                            alt={oneEvent.name}
+                          src={resolveEventImage(oneEvent)}
+                          alt={oneEvent.name}
                         />
                         {formattedDate && (
                           <div className="date-badge">
@@ -219,11 +255,13 @@ function Homepage({ searchQuery = "" }) {
 
       <EventPopup
         event={popupEvent}
-        canManage={canManageEvent}
+        currentUser={user}
         onClose={() => setSelectedEvent(null)}
         onEdit={handleEditEvent}
         onDelete={handleDeleteEvent}
+        onRegister={handleRegisterEvent}
       />
+    
     </div>
   );
 }

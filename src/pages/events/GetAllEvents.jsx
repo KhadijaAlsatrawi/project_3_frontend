@@ -1,13 +1,16 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router";
-import { getAllEvents } from "../../services/eventService";
+import { deleteOneEvent, getAllEvents } from "../../services/eventService";
+import { createInvite } from "../../services/inviteService";
 import { EventPopup } from "../../components/EventPopup";
 import Spinner from "../../components/Spinner";
 import fallbackEventImg from "../../assets/eventImage.jpg";
 import "../events/eventPages.css";
 import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
+import { toast } from "react-toastify";
 
+const FALLBACK_EVENT_IMG = fallbackEventImg;
 
 function formatEventDate(dateString) {
   if (!dateString) return null;
@@ -36,7 +39,6 @@ function GetAllEvents({
   searchQuery = "",
   selectedType = "all",
   selectedCategory = "all",
-  canManage = false,
 }) {
   const navigate = useNavigate();
   const [events, setEvents] = useState([]);
@@ -86,12 +88,32 @@ function GetAllEvents({
   }
 
   async function handleDeleteEvent(eventId) {
-    // Wire your delete service here, e.g.:
-    // await deleteEvent(eventId);
-    setEvents((prev) =>
-      prev.filter((item) => (item._id || item.id) !== eventId)
-    );
-    setSelectedEvent(null);
+    try {
+      await deleteOneEvent(eventId);
+      setEvents((prev) =>
+        prev.filter((item) => (item._id || item.id) !== eventId)
+      );
+      setSelectedEvent(null);
+      toast.success("Event deleted.");
+    } catch (deleteError) {
+      console.error("Failed to delete event:", deleteError);
+      toast.error(
+        deleteError.response?.data?.message || "Failed to delete event."
+      );
+    }
+  }
+
+  async function handleRegisterEvent(eventId) {
+    try {
+      const invite = await createInvite(eventId);
+      setSelectedEvent(null);
+      navigate(`/invites/${invite._id}`);
+    } catch (registerError) {
+      console.error("Failed to register for event:", registerError);
+      toast.error(
+        registerError.response?.data?.message || "Failed to register for event."
+      );
+    }
   }
 
   const popupEvent = selectedEvent
@@ -201,10 +223,11 @@ function GetAllEvents({
 
       <EventPopup
         event={popupEvent}
-        canManage={canManage}
+        currentUser={user}
         onClose={() => setSelectedEvent(null)}
         onEdit={handleEditEvent}
         onDelete={handleDeleteEvent}
+        onRegister={handleRegisterEvent}
       />
     </div>
   );
